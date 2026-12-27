@@ -140,4 +140,170 @@
 
   Object.entries(equipmentFaults).forEach(
     ([equipment, faults]) => {
+          faults.forEach((fault) => {
+      cases.push({
+        id: cases.length + 1,
+        equipment: equipment,
+        fault: fault,
+        complaint:
+          `My ${equipment.toLowerCase()} is having a problem. ` +
+          `I think it might involve the ${fault.toLowerCase()}.`,
+        clue:
+          `Inspect the system associated with ${fault.toLowerCase()} ` +
+          `and confirm the problem using the equipment service manual.`
+      });
+    });
+  });
+
+  function shuffle(array) {
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+  }
+
+  function initializeGame() {
+    const game = document.getElementById("game");
+
+    if (!game) return;
+
+    if (document.getElementById("extra-repair-game")) {
+      return;
+    }
+
+    const section = document.createElement("section");
+
+    section.id = "extra-repair-game";
+
+    section.style.cssText = `
+      background: #102b46;
+      color: white;
+      padding: 20px;
+      margin-top: 25px;
+      border: 2px solid #2878c8;
+      border-radius: 12px;
+    `;
+
+    section.innerHTML = `
+      <h2>100 Additional Repair Cases</h2>
+
+      <p id="extra-progress"></p>
+
+      <h3 id="extra-equipment"></h3>
+
+      <p id="extra-complaint"></p>
+
+      <button type="button" id="extra-clue-button">
+        Inspect Equipment
+      </button>
+
+      <p id="extra-clue"></p>
+
+      <button type="button" id="extra-diagnosis-button">
+        Reveal Diagnosis
+      </button>
+
+      <div id="extra-diagnosis"></div>
+
+      <button type="button" id="extra-next-button">
+        Next Customer
+      </button>
+    `;
+
+    game.appendChild(section);
+
+    const get = (id) => document.getElementById(id);
+
+    let deck = shuffle(cases);
+    let position = 0;
+    let currentCase;
+
+    function showCustomer() {
+      if (position >= deck.length) {
+        deck = shuffle(cases);
+        position = 0;
+      }
+
+      currentCase = deck[position];
+      position++;
+
+      get("extra-progress").textContent =
+        `Customer ${position} of ${deck.length}`;
+
+      get("extra-equipment").textContent =
+        currentCase.equipment;
+
+      get("extra-complaint").textContent =
+        currentCase.complaint;
+
+      get("extra-clue").textContent = "";
+
+      get("extra-diagnosis").replaceChildren();
+    }
+
+    get("extra-clue-button").addEventListener(
+      "click",
+      () => {
+        get("extra-clue").textContent =
+          currentCase.clue;
+      }
+    );
+
+    get("extra-diagnosis-button").addEventListener(
+      "click",
+      () => {
+        const area = get("extra-diagnosis");
+
+        area.replaceChildren();
+
+        const heading = document.createElement("h4");
+
+        heading.textContent =
+          "Diagnosis: " + currentCase.fault;
+
+        const steps = document.createElement("ol");
+
+        const instructions = [
+          "Stop the equipment and prevent accidental starting.",
+          "Inspect the suspected component and related systems.",
+          "Confirm the fault using the correct service manual.",
+          "Repair or replace the defective component with an approved part.",
+          "Reassemble safely and verify normal operation."
+        ];
+
+        instructions.forEach((instruction) => {
+          const item = document.createElement("li");
+
+          item.textContent = instruction;
+
+          steps.appendChild(item);
+        });
+
+        area.append(heading, steps);
+      }
+    );
+
+    get("extra-next-button").addEventListener(
+      "click",
+      showCustomer
+    );
+
+    showCustomer();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeGame
+    );
+  } else {
+    initializeGame();
+  }
+})();
+      
     
