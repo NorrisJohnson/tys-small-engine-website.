@@ -246,7 +246,7 @@
       });
     }
 
-  function askCustomer() {
+ function askCustomer() {
   const input = get("diagnostic-question");
   const question = input.value.trim().toLowerCase();
 
@@ -261,86 +261,74 @@
 
   let answer = "";
 
-  // First, check for case-specific diagnostic information.
+  // Use case-specific diagnostic clues first.
   const knownQuestion = (current.questions || []).find(item => {
-    const keywords = item[0]
-      .toLowerCase()
+    const words = item[0].toLowerCase()
       .split(/\W+/)
       .filter(word => word.length > 4);
 
-    return keywords.some(word => question.includes(word));
+    return words.some(word => question.includes(word));
   });
 
   if (knownQuestion) {
     answer = knownQuestion[1];
   }
 
-  // Fuel-system questions
+  else if (/symptom|problem|wrong|happening/.test(question)) {
+    answer = current.complaint || "The machine isn't working correctly.";
+  }
+
+  else if (/start|crank|turn over/.test(question)) {
+    if (/start|crank|starter/.test(complaint)) {
+      answer = "The starting problem is what made me bring it in.";
+    } else {
+      answer = "It starts, but something else isn't working properly.";
+    }
+  }
+
   else if (/fuel|gas|carburetor|choke/.test(question)) {
     if (/fuel|carburetor|choke|primer/.test(fault)) {
       answer =
-        "I've noticed the engine doesn't seem to run consistently. " +
-        "I haven't had the fuel system inspected yet.";
+        "I've noticed the engine doesn't always run consistently.";
     } else {
       answer =
-        "I haven't noticed a fuel problem, but I haven't tested it.";
+        "I haven't noticed anything unusual with the fuel.";
     }
   }
 
-  // Starting questions
-  else if (/start|crank|turn over/.test(question)) {
-    if (/start|crank|starter/.test(complaint)) {
-      answer =
-        "The starting problem is the main reason I brought it in.";
-    } else {
-      answer =
-        "It starts, but I still have the problem I described.";
-    }
-  }
-
-  // Electrical questions
   else if (/spark|ignition|battery|electrical/.test(question)) {
     answer =
-      "I haven't tested the electrical system. " +
-      "Could you check that for me?";
+      "I haven't tested the electrical system. Could you check it?";
   }
 
-  // Operating conditions
-  else if (/idle|throttle|accelerat|speed/.test(question)) {
+  else if (/idle|throttle|accelerat|speed|power/.test(question)) {
     if (/idle|throttle|speed|power/.test(complaint)) {
       answer =
-        "The problem changes depending on how fast the engine runs.";
+        "The problem changes when the engine speed changes.";
     } else {
       answer =
-        "I haven't noticed a difference at different engine speeds.";
+        "I haven't noticed any difference at different speeds.";
     }
   }
 
-  // Mechanical components
   else if (/belt|chain|blade|pulley|shaft|clutch/.test(question)) {
     answer =
-      "I haven't inspected those components. " +
-      "I'd like you to check them.";
+      "I haven't inspected those parts. Could you check them?";
   }
 
-  // Maintenance history
   else if (/maintenance|service|repair|replace|changed/.test(question)) {
     answer =
-      "I haven't had that system checked recently.";
+      "I haven't had that system serviced recently.";
   }
 
-  // Problem history
   else if (/when|how long|first notice/.test(question)) {
     answer =
-      "I noticed the problem recently, but I can't remember " +
-      "the exact date.";
+      "I noticed it recently, but I don't remember the exact date.";
   }
 
-  // Unknown information
   else {
     answer =
-      "I'm not sure about that. " +
-      "You may need to inspect the equipment to find out.";
+      "I'm not sure about that. You may need to inspect the equipment.";
   }
 
   get("customer-answer").textContent =
@@ -349,40 +337,6 @@
   input.value = "";
   input.focus();
 }
-      const question = get("diagnostic-question")
-        .value.trim().toLowerCase();
-
-      if (!question) {
-        get("customer-answer").textContent =
-          "Please enter a question.";
-        return;
-      }
-
-      const knownQuestion = (current.questions || [])
-        .find(item => {
-          const words = item[0].toLowerCase()
-            .split(/\W+/)
-            .filter(word => word.length > 4);
-
-          return words.some(word => question.includes(word));
-        });
-
-      let answer;
-
-      if (knownQuestion) {
-        answer = knownQuestion[1];
-      } else if (/when|how long/.test(question)) {
-        answer = "I'm not sure exactly when it started.";
-      } else if (/start|crank/.test(question)) {
-        answer = "The starting behavior is as I described.";
-      } else {
-        answer =
-          "I haven't checked that yet. You may need to inspect it.";
-      }
-
-      get("customer-answer").textContent =
-        "Customer: " + answer;
-    }
 
     get("ask-question").addEventListener(
       "click", askCustomer
