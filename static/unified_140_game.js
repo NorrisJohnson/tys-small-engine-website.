@@ -246,7 +246,109 @@
       });
     }
 
-    function askCustomer() {
+  function askCustomer() {
+  const input = get("diagnostic-question");
+  const question = input.value.trim().toLowerCase();
+
+  if (!question) {
+    get("customer-answer").textContent =
+      "Please ask the customer a question.";
+    return;
+  }
+
+  const complaint = (current.complaint || "").toLowerCase();
+  const fault = (current.fault || "").toLowerCase();
+
+  let answer = "";
+
+  // First, check for case-specific diagnostic information.
+  const knownQuestion = (current.questions || []).find(item => {
+    const keywords = item[0]
+      .toLowerCase()
+      .split(/\W+/)
+      .filter(word => word.length > 4);
+
+    return keywords.some(word => question.includes(word));
+  });
+
+  if (knownQuestion) {
+    answer = knownQuestion[1];
+  }
+
+  // Fuel-system questions
+  else if (/fuel|gas|carburetor|choke/.test(question)) {
+    if (/fuel|carburetor|choke|primer/.test(fault)) {
+      answer =
+        "I've noticed the engine doesn't seem to run consistently. " +
+        "I haven't had the fuel system inspected yet.";
+    } else {
+      answer =
+        "I haven't noticed a fuel problem, but I haven't tested it.";
+    }
+  }
+
+  // Starting questions
+  else if (/start|crank|turn over/.test(question)) {
+    if (/start|crank|starter/.test(complaint)) {
+      answer =
+        "The starting problem is the main reason I brought it in.";
+    } else {
+      answer =
+        "It starts, but I still have the problem I described.";
+    }
+  }
+
+  // Electrical questions
+  else if (/spark|ignition|battery|electrical/.test(question)) {
+    answer =
+      "I haven't tested the electrical system. " +
+      "Could you check that for me?";
+  }
+
+  // Operating conditions
+  else if (/idle|throttle|accelerat|speed/.test(question)) {
+    if (/idle|throttle|speed|power/.test(complaint)) {
+      answer =
+        "The problem changes depending on how fast the engine runs.";
+    } else {
+      answer =
+        "I haven't noticed a difference at different engine speeds.";
+    }
+  }
+
+  // Mechanical components
+  else if (/belt|chain|blade|pulley|shaft|clutch/.test(question)) {
+    answer =
+      "I haven't inspected those components. " +
+      "I'd like you to check them.";
+  }
+
+  // Maintenance history
+  else if (/maintenance|service|repair|replace|changed/.test(question)) {
+    answer =
+      "I haven't had that system checked recently.";
+  }
+
+  // Problem history
+  else if (/when|how long|first notice/.test(question)) {
+    answer =
+      "I noticed the problem recently, but I can't remember " +
+      "the exact date.";
+  }
+
+  // Unknown information
+  else {
+    answer =
+      "I'm not sure about that. " +
+      "You may need to inspect the equipment to find out.";
+  }
+
+  get("customer-answer").textContent =
+    "Customer: " + answer;
+
+  input.value = "";
+  input.focus();
+}
       const question = get("diagnostic-question")
         .value.trim().toLowerCase();
 
