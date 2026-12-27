@@ -1,0 +1,1 @@
+KEEP your existing templates/index.html. Upload static/realistic_cases.js to GitHub. Add <script src="/static/realistic_cases.js" defer></script> immediately before </body> in templates/index.html. This script replaces only the game widget content, not the site layout. Contains 40 educational draft cases, not the requested 442 manufacturer-verified faults.

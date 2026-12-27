@@ -1,0 +1,802 @@
+[
+  {
+    "id": 1,
+    "equipment": "Push mower",
+    "complaint": "Customer: “It starts but dies when I open the throttle.”",
+    "fault": "Restricted carburetor main passage",
+    "questions": [
+      [
+        "Does partial choke improve running?",
+        "Yes, it runs longer partly choked."
+      ]
+    ],
+    "answers": [
+      "Restricted carburetor main passage",
+      "Sheared flywheel key",
+      "Fouled spark plug"
+    ],
+    "correct": 0,
+    "reason": "Inspect the fuel system and carburetor passages; a lean mixture can improve with choke.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 2,
+    "equipment": "Push mower",
+    "complaint": "Customer: “The starter rope pulls back hard after I struck a stump.”",
+    "fault": "Sheared flywheel key",
+    "questions": [
+      [
+        "Did the problem begin immediately after the blade hit something?",
+        "Yes, right after the impact."
+      ]
+    ],
+    "answers": [
+      "Sheared flywheel key",
+      "Restricted carburetor main passage",
+      "Fouled spark plug"
+    ],
+    "correct": 0,
+    "reason": "Inspect the flywheel key and blade/crankshaft for impact damage; ignition timing can shift.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 3,
+    "equipment": "Push mower",
+    "complaint": "Customer: “The engine cranks but never fires.”",
+    "fault": "Fouled spark plug",
+    "questions": [
+      [
+        "Is the plug visibly carbon-fouled or wet?",
+        "Yes, the electrode is heavily fouled."
+      ]
+    ],
+    "answers": [
+      "Fouled spark plug",
+      "Restricted carburetor main passage",
+      "Sheared flywheel key"
+    ],
+    "correct": 0,
+    "reason": "Inspect plug and ignition using an approved spark tester; correct underlying mixture issues.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 4,
+    "equipment": "Push mower",
+    "complaint": "Customer: “The engine smokes blue after I overfilled the oil.”",
+    "fault": "Engine oil overfilled",
+    "questions": [
+      [
+        "Is the oil level above the full mark?",
+        "Yes, noticeably above full."
+      ]
+    ],
+    "answers": [
+      "Engine oil overfilled",
+      "Restricted carburetor main passage",
+      "Sheared flywheel key"
+    ],
+    "correct": 0,
+    "reason": "Correct the oil level and assess air filter contamination before running again.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 5,
+    "equipment": "Riding mower",
+    "complaint": "Customer: “Nothing happens when I turn the key unless I press the brake hard.”",
+    "fault": "Brake interlock switch misadjusted",
+    "questions": [
+      [
+        "Does brake pedal position affect cranking?",
+        "Yes, pushing farther changes it."
+      ]
+    ],
+    "answers": [
+      "Brake interlock switch misadjusted",
+      "Hydrostatic drive belt slipping",
+      "PTO belt broken"
+    ],
+    "correct": 0,
+    "reason": "Check switch actuation and wiring against the mower model diagram.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 6,
+    "equipment": "Riding mower",
+    "complaint": "Customer: “The engine runs but the mower barely moves uphill.”",
+    "fault": "Hydrostatic drive belt slipping",
+    "questions": [
+      [
+        "Is the drive belt glazed or loose?",
+        "The belt is shiny and loose."
+      ]
+    ],
+    "answers": [
+      "Hydrostatic drive belt slipping",
+      "Brake interlock switch misadjusted",
+      "PTO belt broken"
+    ],
+    "correct": 0,
+    "reason": "Inspect belt, pulleys and tensioner with engine off.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 7,
+    "equipment": "Riding mower",
+    "complaint": "Customer: “The blades will not turn on although the engine runs.”",
+    "fault": "PTO belt broken",
+    "questions": [
+      [
+        "Is the deck drive belt intact?",
+        "No, the deck belt is broken."
+      ]
+    ],
+    "answers": [
+      "PTO belt broken",
+      "Brake interlock switch misadjusted",
+      "Hydrostatic drive belt slipping"
+    ],
+    "correct": 0,
+    "reason": "Replace with correct belt and check pulleys, tensioner and guards.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 8,
+    "equipment": "Riding mower",
+    "complaint": "Customer: “It clicks once but does not crank.”",
+    "fault": "Weak starter battery",
+    "questions": [
+      [
+        "Does battery voltage drop sharply during a start attempt?",
+        "Yes, it drops significantly."
+      ]
+    ],
+    "answers": [
+      "Weak starter battery",
+      "Brake interlock switch misadjusted",
+      "Hydrostatic drive belt slipping"
+    ],
+    "correct": 0,
+    "reason": "Test battery condition and cable connections before condemning the starter.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 9,
+    "equipment": "String trimmer",
+    "complaint": "Customer: “It idles but loses power at full throttle.”",
+    "fault": "Restricted spark arrestor screen",
+    "questions": [
+      [
+        "Is the exhaust screen carbon-blocked?",
+        "Yes, it is heavily clogged."
+      ]
+    ],
+    "answers": [
+      "Restricted spark arrestor screen",
+      "Broken flexible drive shaft",
+      "Fuel tank vent restricted"
+    ],
+    "correct": 0,
+    "reason": "Service the screen per model instructions and investigate rich running.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 10,
+    "equipment": "String trimmer",
+    "complaint": "Customer: “The cutting head does not turn though the engine revs.”",
+    "fault": "Broken flexible drive shaft",
+    "questions": [
+      [
+        "Does the drive shaft transmit rotation to the head?",
+        "No, the shaft is damaged."
+      ]
+    ],
+    "answers": [
+      "Broken flexible drive shaft",
+      "Restricted spark arrestor screen",
+      "Fuel tank vent restricted"
+    ],
+    "correct": 0,
+    "reason": "Inspect shaft and clutch coupling with engine off.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 11,
+    "equipment": "String trimmer",
+    "complaint": "Customer: “The primer bulb stays collapsed.”",
+    "fault": "Fuel tank vent restricted",
+    "questions": [
+      [
+        "Does opening the cap relieve tank vacuum?",
+        "Yes, air rushes in and the bulb recovers."
+      ]
+    ],
+    "answers": [
+      "Fuel tank vent restricted",
+      "Restricted spark arrestor screen",
+      "Broken flexible drive shaft"
+    ],
+    "correct": 0,
+    "reason": "Inspect the correct tank vent assembly; avoid operating with an unsecured cap.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 12,
+    "equipment": "String trimmer",
+    "complaint": "Customer: “The head keeps spinning at idle.”",
+    "fault": "Idle speed set too high",
+    "questions": [
+      [
+        "Does the head stop when idle is reduced to specification?",
+        "Yes, it stops at a lower idle."
+      ]
+    ],
+    "answers": [
+      "Idle speed set too high",
+      "Restricted spark arrestor screen",
+      "Broken flexible drive shaft"
+    ],
+    "correct": 0,
+    "reason": "Set idle per the model manual and inspect clutch if rotation persists.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 13,
+    "equipment": "Chainsaw",
+    "complaint": "Customer: “The chain is dry despite a full oil tank.”",
+    "fault": "Guide bar oil port blocked",
+    "questions": [
+      [
+        "Is the bar oil inlet clogged with sawdust?",
+        "Yes, the oil hole is packed."
+      ]
+    ],
+    "answers": [
+      "Guide bar oil port blocked",
+      "Uneven chain cutter lengths",
+      "Clogged fuel filter"
+    ],
+    "correct": 0,
+    "reason": "With engine stopped, clean the bar oil inlet and verify lubrication.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 14,
+    "equipment": "Chainsaw",
+    "complaint": "Customer: “The chain cuts in a curve.”",
+    "fault": "Uneven chain cutter lengths",
+    "questions": [
+      [
+        "Are cutters sharpened unevenly left versus right?",
+        "Yes, one side is shorter."
+      ]
+    ],
+    "answers": [
+      "Uneven chain cutter lengths",
+      "Guide bar oil port blocked",
+      "Clogged fuel filter"
+    ],
+    "correct": 0,
+    "reason": "Sharpen to matching geometry and inspect guide bar wear.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 15,
+    "equipment": "Chainsaw",
+    "complaint": "Customer: “The saw bogs at full throttle but idles normally.”",
+    "fault": "Clogged fuel filter",
+    "questions": [
+      [
+        "Is fuel delivery restricted at the tank filter?",
+        "Yes, the filter is contaminated."
+      ]
+    ],
+    "answers": [
+      "Clogged fuel filter",
+      "Guide bar oil port blocked",
+      "Uneven chain cutter lengths"
+    ],
+    "correct": 0,
+    "reason": "Replace the filter with the correct part and verify fuel line condition.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 16,
+    "equipment": "Chainsaw",
+    "complaint": "Customer: “The chain will not move even when the throttle rises.”",
+    "fault": "Chain brake engaged",
+    "questions": [
+      [
+        "Is the chain brake still engaged?",
+        "Yes, the brake handle is forward."
+      ]
+    ],
+    "answers": [
+      "Chain brake engaged",
+      "Guide bar oil port blocked",
+      "Uneven chain cutter lengths"
+    ],
+    "correct": 0,
+    "reason": "Stop engine and inspect brake operation; never defeat the brake.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 17,
+    "equipment": "Generator",
+    "complaint": "Customer: “The engine runs but there is no power at the sockets.”",
+    "fault": "Tripped output circuit protector",
+    "questions": [
+      [
+        "Is the output circuit protector open?",
+        "Yes, it has tripped."
+      ]
+    ],
+    "answers": [
+      "Tripped output circuit protector",
+      "Low-oil shutdown activated",
+      "Connected load exceeds rated capacity"
+    ],
+    "correct": 0,
+    "reason": "Disconnect loads, inspect cause of overload, and reset per manual.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 18,
+    "equipment": "Generator",
+    "complaint": "Customer: “The generator shuts off when oil is low.”",
+    "fault": "Low-oil shutdown activated",
+    "questions": [
+      [
+        "Is oil below the recommended level?",
+        "Yes, it is below minimum."
+      ]
+    ],
+    "answers": [
+      "Low-oil shutdown activated",
+      "Tripped output circuit protector",
+      "Connected load exceeds rated capacity"
+    ],
+    "correct": 0,
+    "reason": "Check for leaks and fill with specified oil before restarting.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 19,
+    "equipment": "Generator",
+    "complaint": "Customer: “A heavy appliance trips the output immediately.”",
+    "fault": "Connected load exceeds rated capacity",
+    "questions": [
+      [
+        "Is the appliance startup load higher than the generator rating?",
+        "Yes, the startup demand exceeds capacity."
+      ]
+    ],
+    "answers": [
+      "Connected load exceeds rated capacity",
+      "Tripped output circuit protector",
+      "Low-oil shutdown activated"
+    ],
+    "correct": 0,
+    "reason": "Reduce load and compare running and surge ratings.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 20,
+    "equipment": "Generator",
+    "complaint": "Customer: “It surges after sitting with old gasoline.”",
+    "fault": "Carburetor pilot circuit restricted",
+    "questions": [
+      [
+        "Is the fuel stale and idle passage obstructed?",
+        "Yes, varnish is present in the carburetor."
+      ]
+    ],
+    "answers": [
+      "Carburetor pilot circuit restricted",
+      "Tripped output circuit protector",
+      "Low-oil shutdown activated"
+    ],
+    "correct": 0,
+    "reason": "Use fresh fuel and service carburetor according to model manual.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 21,
+    "equipment": "Pressure washer",
+    "complaint": "Customer: “Pressure is weak and the spray pattern is wide.”",
+    "fault": "Worn spray nozzle",
+    "questions": [
+      [
+        "Is the nozzle orifice enlarged?",
+        "Yes, the tip is worn."
+      ]
+    ],
+    "answers": [
+      "Worn spray nozzle",
+      "Restricted inlet water supply",
+      "Worn pump seals"
+    ],
+    "correct": 0,
+    "reason": "Use the correctly sized nozzle before adjusting the unloader.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 22,
+    "equipment": "Pressure washer",
+    "complaint": "Customer: “Pressure pulses and the inlet hose is kinked.”",
+    "fault": "Restricted inlet water supply",
+    "questions": [
+      [
+        "Does straightening the hose restore consistent inlet flow?",
+        "Yes, flow improves immediately."
+      ]
+    ],
+    "answers": [
+      "Restricted inlet water supply",
+      "Worn spray nozzle",
+      "Worn pump seals"
+    ],
+    "correct": 0,
+    "reason": "Correct inlet restriction and check filters to avoid cavitation.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 23,
+    "equipment": "Pressure washer",
+    "complaint": "Customer: “Water leaks from the pump head and pressure drops.”",
+    "fault": "Worn pump seals",
+    "questions": [
+      [
+        "Is water escaping around the plunger seals?",
+        "Yes, leakage is visible there."
+      ]
+    ],
+    "answers": [
+      "Worn pump seals",
+      "Worn spray nozzle",
+      "Restricted inlet water supply"
+    ],
+    "correct": 0,
+    "reason": "Inspect seals and plungers per pump service manual.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 24,
+    "equipment": "Pressure washer",
+    "complaint": "Customer: “The engine stalls when I release the spray trigger.”",
+    "fault": "Unloader check valve sticking",
+    "questions": [
+      [
+        "Does the unloader fail to shift into bypass when the trigger closes?",
+        "Yes, it remains loaded."
+      ]
+    ],
+    "answers": [
+      "Unloader check valve sticking",
+      "Worn spray nozzle",
+      "Restricted inlet water supply"
+    ],
+    "correct": 0,
+    "reason": "Inspect unloader check valve and service with correct kit.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 25,
+    "equipment": "Go-kart",
+    "complaint": "Customer: “The engine runs but the kart does not move.”",
+    "fault": "Drive chain derailed",
+    "questions": [
+      [
+        "Is the chain still on both sprockets?",
+        "No, it has fallen off."
+      ]
+    ],
+    "answers": [
+      "Drive chain derailed",
+      "Centrifugal clutch slipping",
+      "CVT drive belt worn"
+    ],
+    "correct": 0,
+    "reason": "Inspect chain, alignment and sprockets with engine off.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 26,
+    "equipment": "Go-kart",
+    "complaint": "Customer: “It jerks on takeoff and the clutch smells hot.”",
+    "fault": "Centrifugal clutch slipping",
+    "questions": [
+      [
+        "Are clutch shoes worn or overheated?",
+        "Yes, the shoes are glazed."
+      ]
+    ],
+    "answers": [
+      "Centrifugal clutch slipping",
+      "Drive chain derailed",
+      "CVT drive belt worn"
+    ],
+    "correct": 0,
+    "reason": "Inspect clutch and gearing; replace damaged components.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 27,
+    "equipment": "Go-kart",
+    "complaint": "Customer: “The engine revs but acceleration is weak.”",
+    "fault": "CVT drive belt worn",
+    "questions": [
+      [
+        "Is the CVT belt narrowed or glazed?",
+        "Yes, the belt is worn."
+      ]
+    ],
+    "answers": [
+      "CVT drive belt worn",
+      "Drive chain derailed",
+      "Centrifugal clutch slipping"
+    ],
+    "correct": 0,
+    "reason": "Check belt dimensions and pulley faces with engine stopped.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 28,
+    "equipment": "Go-kart",
+    "complaint": "Customer: “The kart pulls to one side under braking.”",
+    "fault": "One brake caliper sticking",
+    "questions": [
+      [
+        "Does one wheel drag with the brake released?",
+        "Yes, one wheel remains difficult to turn."
+      ]
+    ],
+    "answers": [
+      "One brake caliper sticking",
+      "Drive chain derailed",
+      "Centrifugal clutch slipping"
+    ],
+    "correct": 0,
+    "reason": "Inspect caliper movement and brake system before use.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 29,
+    "equipment": "Leaf blower",
+    "complaint": "Customer: “The engine sounds normal but airflow is weak.”",
+    "fault": "Impeller blades damaged",
+    "questions": [
+      [
+        "Are impeller blades broken or missing?",
+        "Yes, several vanes are damaged."
+      ]
+    ],
+    "answers": [
+      "Impeller blades damaged",
+      "Air filter heavily clogged",
+      "Recoil starter spring broken"
+    ],
+    "correct": 0,
+    "reason": "Stop engine and replace damaged impeller; check housing for debris.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 30,
+    "equipment": "Leaf blower",
+    "complaint": "Customer: “It stalls when I increase throttle.”",
+    "fault": "Air filter heavily clogged",
+    "questions": [
+      [
+        "Is the air filter blocked with dirt?",
+        "Yes, airflow through it is restricted."
+      ]
+    ],
+    "answers": [
+      "Air filter heavily clogged",
+      "Impeller blades damaged",
+      "Recoil starter spring broken"
+    ],
+    "correct": 0,
+    "reason": "Service filter and confirm mixture and exhaust are also healthy.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 31,
+    "equipment": "Leaf blower",
+    "complaint": "Customer: “The pull starter rope does not retract.”",
+    "fault": "Recoil starter spring broken",
+    "questions": [
+      [
+        "Does the recoil pulley fail to rewind the rope?",
+        "Yes, it stays extended."
+      ]
+    ],
+    "answers": [
+      "Recoil starter spring broken",
+      "Impeller blades damaged",
+      "Air filter heavily clogged"
+    ],
+    "correct": 0,
+    "reason": "Service recoil assembly carefully; stored spring tension is hazardous.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 32,
+    "equipment": "Leaf blower",
+    "complaint": "Customer: “The engine has spark but the plug stays dry after cranking.”",
+    "fault": "Fuel pickup line split",
+    "questions": [
+      [
+        "Is the tank pickup line cracked and drawing air?",
+        "Yes, the fuel line has a visible split."
+      ]
+    ],
+    "answers": [
+      "Fuel pickup line split",
+      "Impeller blades damaged",
+      "Air filter heavily clogged"
+    ],
+    "correct": 0,
+    "reason": "Replace with compatible fuel line and check the filter.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 33,
+    "equipment": "Snow blower",
+    "complaint": "Customer: “The auger stops but the engine continues.”",
+    "fault": "Auger shear pin broken",
+    "questions": [
+      [
+        "Are the auger shear pins missing or sheared?",
+        "Yes, one pin is broken."
+      ]
+    ],
+    "answers": [
+      "Auger shear pin broken",
+      "Traction drive belt broken",
+      "Chute control cable disconnected"
+    ],
+    "correct": 0,
+    "reason": "Replace with specified shear pin and clear jam with engine off.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 34,
+    "equipment": "Snow blower",
+    "complaint": "Customer: “The wheels do not propel the machine.”",
+    "fault": "Traction drive belt broken",
+    "questions": [
+      [
+        "Is the traction belt intact?",
+        "No, it has snapped."
+      ]
+    ],
+    "answers": [
+      "Traction drive belt broken",
+      "Auger shear pin broken",
+      "Chute control cable disconnected"
+    ],
+    "correct": 0,
+    "reason": "Inspect belt path, pulleys and tensioner before replacing.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 35,
+    "equipment": "Snow blower",
+    "complaint": "Customer: “The chute will not rotate.”",
+    "fault": "Chute control cable disconnected",
+    "questions": [
+      [
+        "Does the control move without turning the chute?",
+        "Yes, the cable is disconnected."
+      ]
+    ],
+    "answers": [
+      "Chute control cable disconnected",
+      "Auger shear pin broken",
+      "Traction drive belt broken"
+    ],
+    "correct": 0,
+    "reason": "Reconnect or replace control linkage according to manual.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 36,
+    "equipment": "Snow blower",
+    "complaint": "Customer: “It stalls under snow load and the discharge is blocked.”",
+    "fault": "Discharge chute obstructed",
+    "questions": [
+      [
+        "Is packed snow blocking the chute?",
+        "Yes, the chute is packed."
+      ]
+    ],
+    "answers": [
+      "Discharge chute obstructed",
+      "Auger shear pin broken",
+      "Traction drive belt broken"
+    ],
+    "correct": 0,
+    "reason": "Shut down, isolate ignition and clear with the provided cleanout tool, never hands.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 37,
+    "equipment": "Garden tiller",
+    "complaint": "Customer: “The engine runs but the tines do not turn.”",
+    "fault": "Tine drive belt broken",
+    "questions": [
+      [
+        "Is the tine drive belt intact?",
+        "No, the belt is broken."
+      ]
+    ],
+    "answers": [
+      "Tine drive belt broken",
+      "Drive belt glazed",
+      "Clutch cable misadjusted"
+    ],
+    "correct": 0,
+    "reason": "Replace correct belt and inspect idlers and guards.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 38,
+    "equipment": "Garden tiller",
+    "complaint": "Customer: “Tines turn but slip badly in heavy soil.”",
+    "fault": "Drive belt glazed",
+    "questions": [
+      [
+        "Is the drive belt shiny or slipping?",
+        "Yes, the belt is glazed."
+      ]
+    ],
+    "answers": [
+      "Drive belt glazed",
+      "Tine drive belt broken",
+      "Clutch cable misadjusted"
+    ],
+    "correct": 0,
+    "reason": "Inspect belt tension and pulley wear.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 39,
+    "equipment": "Garden tiller",
+    "complaint": "Customer: “The tines turn in neutral.”",
+    "fault": "Clutch cable misadjusted",
+    "questions": [
+      [
+        "Is the clutch lever releasing fully?",
+        "No, the cable stays tensioned."
+      ]
+    ],
+    "answers": [
+      "Clutch cable misadjusted",
+      "Tine drive belt broken",
+      "Drive belt glazed"
+    ],
+    "correct": 0,
+    "reason": "Adjust cable per manufacturer specifications with engine off.",
+    "review": "Educational draft; verify against model manual"
+  },
+  {
+    "id": 40,
+    "equipment": "Garden tiller",
+    "complaint": "Customer: “One tine shaft turns but the other does not.”",
+    "fault": "Tine shaft retaining pin missing",
+    "questions": [
+      [
+        "Is the retaining pin securing the tine assembly?",
+        "No, the pin is missing."
+      ]
+    ],
+    "answers": [
+      "Tine shaft retaining pin missing",
+      "Tine drive belt broken",
+      "Drive belt glazed"
+    ],
+    "correct": 0,
+    "reason": "Replace with specified retaining hardware and inspect shaft wear.",
+    "review": "Educational draft; verify against model manual"
+  }
+]
