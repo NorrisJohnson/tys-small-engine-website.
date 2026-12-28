@@ -4,21 +4,29 @@ import re
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-from flask import request, jsonify
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
+
+
+# Initialize Flask
 app = Flask(__name__)
+
+
+# Homepage
 @app.get("/")
 def home():
     return render_template("index.html")
 
 
+# Health check
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
 
+# Customer repair request endpoint
 @app.route("/api/repair-request", methods=["POST"])
 def submit_repair_request():
+
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
@@ -27,6 +35,7 @@ def submit_repair_request():
             "message": "Invalid request."
         }), 400
 
+    # Collect customer information
     fields = {
         "name": str(data.get("name") or "").strip(),
         "phone": str(data.get("phone") or "").strip(),
@@ -36,6 +45,7 @@ def submit_repair_request():
         "problem": str(data.get("problem") or "").strip()
     }
 
+    # Maximum allowed field lengths
     limits = {
         "name": 100,
         "phone": 30,
@@ -45,26 +55,43 @@ def submit_repair_request():
         "problem": 2000
     }
 
-    required = ["name", "phone", "email", "equipment", "problem"]
+    # Required fields
+    required = [
+        "name",
+        "phone",
+        "email",
+        "equipment",
+        "problem"
+    ]
 
+    # Validate required fields
     if any(not fields[key] for key in required):
         return jsonify({
             "success": False,
             "message": "Please complete all required fields."
         }), 400
 
-    if any(len(value) > limits[key] for key, value in fields.items()):
+    # Validate field lengths
+    if any(
+        len(value) > limits[key]
+        for key, value in fields.items()
+    ):
         return jsonify({
             "success": False,
             "message": "One or more fields are too long."
         }), 400
 
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", fields["email"]):
+    # Validate email format
+    if not re.fullmatch(
+        r"[^@\s]+@[^@\s]+\.[^@\s]+",
+        fields["email"]
+    ):
         return jsonify({
             "success": False,
             "message": "Please enter a valid email address."
         }), 400
 
+    # Get secure environment variables from Render
     api_key = os.environ.get("RESEND_API_KEY")
     sender = os.environ.get("RESEND_FROM_EMAIL")
 
@@ -74,6 +101,7 @@ def submit_repair_request():
             "message": "Online requests are not configured yet."
         }), 503
 
+    # Create repair request email
     body = "\n".join([
         "NEW REPAIR REQUEST",
         "",
@@ -83,10 +111,11 @@ def submit_repair_request():
         f"Equipment: {fields['equipment']}",
         f"Brand/Model: {fields['model']}",
         "",
-        "Problem:",
+        "Problem Description:",
         fields["problem"]
     ])
 
+    # Email information
     payload = {
         "from": sender,
         "to": ["johnsonnorris602@gmail.com"],
@@ -95,6 +124,7 @@ def submit_repair_request():
         "reply_to": fields["email"]
     }
 
+    # Prepare Resend API request
     email_request = Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
@@ -105,21 +135,40 @@ def submit_repair_request():
         method="POST"
     )
 
+    # Send repair request email
     try:
         with urlopen(email_request, timeout=10) as response:
             if response.status not in (200, 201, 202):
-                raise RuntimeError("Email service rejected the request.")
+                raise RuntimeError(
+                    "Email service rejected the request."
+                )
 
     except (HTTPError, URLError, RuntimeError, TimeoutError):
-        app.logger.exception("Repair request delivery failed")
+        app.logger.exception(
+            "Repair request delivery failed"
+        )
+
         return jsonify({
             "success": False,
-            "message": "We couldn't send your request. Please call us."
+            "message": (
+                "We couldn't send your request. "
+                "Please call (910) 660-9720."
+            )
         }), 502
 
+    # Successful submission
     return jsonify({
         "success": True,
-        "message": "Your repair request has been submitted!"
+        "message": (
+            "Your repair request has been submitted! "
+            "Ty's Small Engine Repair will contact you."
+        )
     }), 200
-    
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
+
+
+# Run locally
+if __name__ == "__main__":
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000))
+    )
