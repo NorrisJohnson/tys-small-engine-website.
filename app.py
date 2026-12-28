@@ -52,7 +52,7 @@ def server_error(error):
     }), 500
 
 
-@@app.route("/sitemap.xml")
+@app.route("/sitemap.xml")
 def sitemap():
     return app.send_static_file("sitemap.xml")
 
