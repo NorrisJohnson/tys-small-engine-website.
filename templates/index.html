@@ -34,7 +34,9 @@
   <h3>🔧 Request a Repair</h3>
   <p>Tell us about your equipment and the problem you're experiencing.</p>
 
-  <form id="repairRequestForm">
+  <form id="repairRequestForm"
+      method="post"
+      action="/api/repair-request">
     <label for="customerName">Full Name *</label>
     <input id="customerName" name="name" type="text"
            required maxlength="100">
