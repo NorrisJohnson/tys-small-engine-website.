@@ -73,6 +73,62 @@
 
   // Diagnostic profiles provide observable symptoms,
   // not an automatic statement of the broken part.
+  // Case-specific customer interviews.
+// Each fault has observable symptoms and customer answers.
+
+const caseInterviews = {
+  "Restricted carburetor main passage": {
+    complaint: "My mower starts, but it dies when I try to speed it up.",
+    questions: [
+      ["Does it start normally?",
+       "It usually starts after a couple of pulls."],
+      ["Does it idle?",
+       "Yes, it can sit there idling, but it struggles when I speed it up."],
+      ["Does using the choke help?",
+       "Yes, it runs a little better when I move the choke partway on."],
+      ["Did it sit with gasoline?",
+       "Yes, I left gas in it while it was sitting for a few months."],
+      ["Have you tried fresh gas?",
+       "Yes, but it still hesitates when I give it more throttle."]
+    ],
+    inspection: "Check fuel delivery and carburetor passages for restrictions."
+  },
+
+  "Sheared flywheel key": {
+    complaint: "My mower hit a stump, and now it kicks back when I pull the starter rope.",
+    questions: [
+      ["When did the problem start?",
+       "Immediately after the blade hit the stump."],
+      ["Does the starter rope pull normally?",
+       "No, sometimes it jerks backward really hard."],
+      ["Did the engine stop suddenly?",
+       "Yes, it stopped as soon as the blade hit."],
+      ["Does the engine start?",
+       "It hasn't started properly since the impact."],
+      ["Was there any vibration?",
+       "I noticed shaking when I tried starting it afterward."]
+    ],
+    inspection: "Inspect the flywheel key and check the blade and crankshaft for impact damage."
+  },
+
+  "Restricted spark arrestor screen": {
+    complaint: "My weed eater starts, but it doesn't have much power when I squeeze the trigger.",
+    questions: [
+      ["Does it idle normally?",
+       "Yes, it sits there idling pretty well."],
+      ["What happens at full throttle?",
+       "It sounds muffled and won't reach its normal speed."],
+      ["Has the problem gotten worse?",
+       "Yes, it gradually started losing power."],
+      ["Does it smoke?",
+       "I've noticed more exhaust smoke than I remember."],
+      ["Have you serviced the exhaust?",
+       "No, I've never cleaned anything around the muffler."]
+    ],
+    inspection: "Inspect the spark arrestor screen for carbon buildup."
+  }
+};
+  caseInterviews
   const profiles = [
     {
       match: /fuel cap vent|fuel tank vent/i,
@@ -249,7 +305,20 @@
       }
     }
 
-    return [...original, ...additional];
+    return [...original, ...additional].map(repairCase => {
+  const interview = caseInterviews[repairCase.fault];
+
+  if (!interview) {
+    return repairCase;
+  }
+
+  return {
+    ...repairCase,
+    complaint: interview.complaint,
+    questions: interview.questions,
+    inspection: interview.inspection
+  };
+});
   }
 
   try {
@@ -462,6 +531,14 @@
       bestAnswer = String(item[1]);
     }
   }
+  // Prefer a matching case-specific answer over generic profiles.
+if (bestScore >= 2 && bestAnswer) {
+  return bestAnswer;
+}
+  // Check case-specific customer answers first.
+if (bestScore >= 2 && bestAnswer) {
+  return bestAnswer;
+}
 
   // Prioritize direct questions about observable symptoms.
   if (/when|how long|first notice|started happening/.test(q)) {
@@ -514,7 +591,14 @@
     return profile.running;
   }
 
-  return "I'm not sure about that. I can tell you what the machine does when I use it, but you may need to inspect it.";
+  // Respond naturally to general customer questions.
+if (/how|doing|working|act|behav|tell me|explain|what happens/.test(q)) {
+  return profile.running || current.complaint;
+}
+
+// For unfamiliar questions, provide an observation
+// rather than repeating "I'm not sure."
+return profile.history || profile.running || current.complaint;
 }
 
     function askCustomer() {
@@ -579,8 +663,10 @@
           getProfile(current.fault, current.equipment);
 
         const clue =
-          current.questions?.[0]?.[1] ||
-          profile.inspection;
+  current.inspection ||
+  profile.inspection ||
+  "Inspect the equipment using the manufacturer's service manual.";
+
 
         get("inspection-result").textContent =
           "Inspection: " + clue;
