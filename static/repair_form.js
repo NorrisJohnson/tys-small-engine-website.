@@ -66,6 +66,20 @@ if (!contentType.includes("application/json")) {
   );
 }
 
+const contentType = response.headers.get("content-type") || "";
+
+if (!contentType.includes("application/json")) {
+  if (response.status === 429) {
+    throw new Error(
+      "Too many repair requests. Please wait before trying again."
+    );
+  }
+
+  throw new Error(
+    `Server error ${response.status}. Please call (910) 660-9720.`
+  );
+}
+
 const result = await response.json();
 
       if (!response.ok || !result.success) {
