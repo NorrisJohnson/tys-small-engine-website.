@@ -178,9 +178,10 @@ def submit_repair_request():
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
-        },
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json",
+    "User-Agent": "TysSmallEngineRepair/1.0"
+},
         method="POST"
     )
 
