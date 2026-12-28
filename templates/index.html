@@ -123,7 +123,8 @@
 </style>
 
 <script>
-(function () {
+
+ (function () {
   const form = document.getElementById("repairRequestForm");
   if (!form) return;
 
@@ -134,6 +135,70 @@
     event.preventDefault();
 
     if (!form.reportValidity()) return;
+
+    const value = id =>
+      document.getElementById(id).value.trim();
+
+    const turnstileToken = document.querySelector(
+      '[name="cf-turnstile-response"]'
+    )?.value || "";
+
+    if (!turnstileToken) {
+      status.textContent =
+        "Please complete the security verification.";
+      return;
+    }
+
+    const data = {
+      name: value("customerName"),
+      phone: value("customerPhone"),
+      email: value("customerEmail"),
+      equipment: value("equipmentType"),
+      model: value("equipmentModel"),
+      problem: value("problemDescription"),
+      turnstileToken: turnstileToken
+    };
+
+    button.disabled = true;
+    status.textContent = "Submitting your repair request...";
+
+    try {
+      const response = await fetch("/api/repair-request", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to submit repair request."
+        );
+      }
+
+      status.textContent = result.message;
+      form.reset();
+
+      if (window.turnstile) {
+        window.turnstile.reset();
+      }
+
+    } catch (error) {
+      status.textContent =
+        error.message || "Submission failed. Please try again.";
+
+      if (window.turnstile) {
+        window.turnstile.reset();
+      }
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+})(); 
 
     const value = id =>
       document.getElementById(id).value.trim();
