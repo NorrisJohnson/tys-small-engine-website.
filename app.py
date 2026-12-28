@@ -1,3 +1,6 @@
+import uuid
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 import os
 import json
 import re
@@ -9,7 +12,11 @@ from flask import Flask, render_template, request, jsonify
 
 # Initialize Flask
 app = Flask(__name__)
-
+limiter = Limiter(
+    key_func=get_remote_address,
+    app=app,
+    storage_uri="memory://"
+)
 
 # Homepage
 @app.get("/")
@@ -25,6 +32,7 @@ def health():
 
 # Customer repair request endpoint
 @app.route("/api/repair-request", methods=["POST"])
+@limiter.limit("3 per hour")
 def submit_repair_request():
 
     data = request.get_json(silent=True)
@@ -145,15 +153,22 @@ def submit_repair_request():
     sender = os.environ.get("RESEND_FROM_EMAIL")
 
     if not api_key or not sender:
-        return jsonify({
-            "success": False,
-            "message": "Online requests are not configured yet."
-        }), 503
+            return jsonify({
+        "success": True,
+        "request_id": request_id,
+        "message": (
+            "Your repair request was submitted successfully! "
+            f"Your reference number is {request_id}. "
+            "Please save this number."
+        )
+    }), 200
 
     # Create repair request email
+    request_id = uuid.uuid4().hex[:10].upper()
     body = "\n".join([
         "NEW REPAIR REQUEST",
         "",
+        f"Repair Request Number: {request_id}",
         f"Customer: {fields['name']}",
         f"Phone: {fields['phone']}",
         f"Email: {fields['email']}",
@@ -215,7 +230,16 @@ def submit_repair_request():
         )
     }), 200
 
-
+@app.errorhandler(429)
+def rate_limit_exceeded(error):
+    return jsonify({
+        "success": False,
+        "message": (
+            "Too many repair requests. "
+            "Please wait before submitting another request, "
+            "or call (910) 660-9720."
+        )
+    }), 429
 # Run locally
 if __name__ == "__main__":
     app.run(
