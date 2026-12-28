@@ -222,11 +222,13 @@ def submit_repair_request():
         }), 502
 
     # Successful submission
-    return jsonify({
+        return jsonify({
         "success": True,
+        "request_id": request_id,
         "message": (
-            "Your repair request has been submitted! "
-            "Ty's Small Engine Repair will contact you."
+            "Your repair request was submitted successfully! "
+            f"Your reference number is {request_id}. "
+            "Please save this number."
         )
     }), 200
 
