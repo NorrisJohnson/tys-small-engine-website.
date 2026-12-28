@@ -331,12 +331,27 @@ const caseInterviews = {
     }
 
     let deck = shuffle(cases);
-    let position = 0;
-    let money = 0;
-    let reputation = 0;
-    let current = null;
-    let diagnosed = false;
-    let questionCount = 0;
+let position = 0;
+
+let money = 0;
+let reputation = 0;
+
+// Diagnosis scoring settings
+const CORRECT_MONEY = 100;
+const CORRECT_REPUTATION = 20;
+
+const WRONG_MONEY = -50;
+const WRONG_REPUTATION = -10;
+
+const STREAK_PENALTY_MONEY = -100;
+const STREAK_PENALTY_REPUTATION = -20;
+
+// Track consecutive incorrect diagnoses
+let consecutiveWrongAnswers = 0;
+
+let current = null;
+let diagnosed = false;
+let questionCount = 0;
 
     game.innerHTML = `
       <h2>Small Engine Repair Advisor</h2>
@@ -459,19 +474,51 @@ const caseInterviews = {
         button.addEventListener("click", () => {
           if (diagnosed) return;
 
-          diagnosed = true;
+         if (answer === current.fault) {
 
-          if (answer === current.fault) {
-            money += 50;
-            reputation += 10;
+    // Correct diagnosis
+    money += CORRECT_MONEY;
+    reputation += CORRECT_REPUTATION;
 
-            get("diagnosis-result").textContent =
-              "Correct diagnosis! " + current.reason;
-          } else {
-            get("diagnosis-result").textContent =
-              "Not quite. The expected diagnosis is " +
-              current.fault + ". " + current.reason;
-          }
+    // Reset incorrect answer streak
+    consecutiveWrongAnswers = 0;
+
+    get("diagnosis-result").textContent =
+        "✅ Correct Diagnosis!\n" +
+        "Shop Money: +$100\n" +
+        "Reputation: +20\n\n" +
+        current.reason;
+
+} else {
+
+    // Incorrect diagnosis
+    money += WRONG_MONEY;
+    reputation += WRONG_REPUTATION;
+
+    consecutiveWrongAnswers++;
+
+    let penaltyMessage =
+        "❌ Incorrect Diagnosis!\n" +
+        "Shop Money: -$50\n" +
+        "Reputation: -10\n\n" +
+        "Correct Diagnosis: " + current.fault +
+        "\n" + current.reason;
+
+    // Extra penalty for three consecutive mistakes
+    if (consecutiveWrongAnswers === 3) {
+
+        money += STREAK_PENALTY_MONEY;
+        reputation += STREAK_PENALTY_REPUTATION;
+
+        penaltyMessage +=
+            "\n\n⚠️ THREE CONSECUTIVE WRONG DIAGNOSES!" +
+            "\nAdditional Shop Loss: -$100" +
+            "\nAdditional Reputation Loss: -20";
+    }
+
+    get("diagnosis-result").textContent =
+        penaltyMessage;
+}
 
           get("game-money").textContent =
             `Money: $${money}`;
