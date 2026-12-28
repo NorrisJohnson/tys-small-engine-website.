@@ -185,8 +185,8 @@
       get("game-reputation").textContent =
         `Reputation: ${reputation}`;
 
-      get("customer-equipment").textContent =
-        current.equipment;
+      get("customer-answer").replaceChildren();
+get("customer-answer").style.whiteSpace = "pre-line";
 
       get("customer-complaint").textContent =
         current.complaint;
@@ -331,11 +331,21 @@
       "I'm not sure about that. You may need to inspect the equipment.";
   }
 
-  get("customer-answer").textContent =
-    "Customer: " + answer;
+  // Keep a complete history of the customer interview.
+const history = get("customer-answer");
 
-  input.value = "";
-  input.focus();
+const questionLine = document.createElement("p");
+questionLine.textContent = "🔧 Mechanic: " + input.value.trim();
+
+const answerLine = document.createElement("p");
+answerLine.textContent = "👤 Customer: " + answer;
+
+history.appendChild(questionLine);
+history.appendChild(answerLine);
+
+// Clear the question box so the player can ask again.
+input.value = "";
+input.focus();
 }
 
     get("ask-question").addEventListener(
