@@ -424,111 +424,98 @@
     }
 
     function findCaseAnswer(question) {
-      const knownQuestions = current.questions || [];
+  const q = question.toLowerCase().trim();
+  const profile = current.profile ||
+    getProfile(current.fault, current.equipment);
 
-      // Prefer existing case-specific answers.
-      let bestMatch = null;
-      let bestScore = 0;
+  const knownQuestions = current.questions || [];
 
-      const stopWords = new Set([
-        "what", "when", "where", "which", "would",
-        "could", "should", "about", "there", "their",
-        "have", "does", "your", "with", "this",
-        "that", "from", "been", "were", "they"
-      ]);
+  // Match questions already written for this case.
+  const stopWords = new Set([
+    "what", "when", "where", "which", "would",
+    "could", "should", "about", "there", "their",
+    "have", "does", "your", "with", "this",
+    "that", "from", "been", "were", "they"
+  ]);
 
-      const questionWords = new Set(
-        question.toLowerCase()
-          .split(/\W+/)
-          .filter(word =>
-            word.length > 3 && !stopWords.has(word)
-          )
-      );
+  const words = text => new Set(
+    text.toLowerCase().split(/\W+/)
+      .filter(w => w.length > 3 && !stopWords.has(w))
+  );
 
-      for (const item of knownQuestions) {
-        if (!Array.isArray(item) || item.length < 2) {
-          continue;
-        }
+  const askedWords = words(q);
+  let bestAnswer = "";
+  let bestScore = 0;
 
-        const words = String(item[0]).toLowerCase()
-          .split(/\W+/)
-          .filter(word =>
-            word.length > 3 && !stopWords.has(word)
-          );
+  for (const item of knownQuestions) {
+    if (!Array.isArray(item) || item.length < 2) continue;
 
-        const score = words.filter(word =>
-          questionWords.has(word)
-        ).length;
+    const matchWords = words(String(item[0]));
+    let score = 0;
 
-        if (score > bestScore) {
-          bestScore = score;
-          bestMatch = item[1];
-        }
-      }
-
-      if (bestMatch && bestScore >= 2) {
-        return bestMatch;
-      }
-
-      const profile = current.profile ||
-        getProfile(current.fault, current.equipment);
-
-      const q = question.toLowerCase();
-
-      if (/when|how long|first notice|recently/.test(q)) {
-        return profile.history;
-      }
-
-      if (/start|crank|turn over|pull rope|starting/.test(q)) {
-        return profile.start;
-      }
-
-      if (/fuel|gas|carburetor|choke|primer/.test(q)) {
-        return profile.fuel;
-      }
-
-      if (/run|running|idle|throttle|speed|power|accelerat|stall|die|bog/.test(q)) {
-        return profile.running;
-      }
-
-      if (/noise|sound|vibrat|shake|rattle/.test(q)) {
-        return profile.history;
-      }
-
-      if (/symptom|problem|wrong|happening|describe/.test(q)) {
-        return current.complaint;
-      }
-
-      if (/belt|chain|blade|pulley|shaft|clutch|bearing|gear/.test(q)) {
-        return "I haven't taken those parts apart. Can you inspect them?";
-      }
-
-      if (/spark|ignition|battery|electrical|voltage/.test(q)) {
-        return "I haven't tested the electrical system myself.";
-      }
-
-      if (/maintenance|service|repair|replace|changed/.test(q)) {
-        return "I haven't had that part checked recently.";
-      }
-
-      if (/oil|lubricat|grease/.test(q)) {
-        return "I haven't checked the lubrication condition.";
-      }
-
-      if (/water|pressure|spray|hose/.test(q)) {
-        if (current.equipment === "Pressure washer") {
-          return profile.running;
-        }
-
-        return "I haven't noticed anything related to that.";
-      }
-
-      return (
-        "I'm not sure about that. " +
-        "I can describe what happens when I use the machine, " +
-        "but you may need to inspect it."
-      );
+    for (const word of matchWords) {
+      if (askedWords.has(word)) score++;
     }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestAnswer = String(item[1]);
+    }
+  }
+
+  // Prioritize direct questions about observable symptoms.
+  if (/when|how long|first notice|started happening/.test(q)) {
+    return profile.history;
+  }
+
+  if (/start|crank|pull cord|pull rope|turn over/.test(q)) {
+    return profile.start;
+  }
+
+  if (/idle|accelerat|throttle|speed|power|stall|bog|running/.test(q)) {
+    return profile.running;
+  }
+
+  if (/gas|fuel|choke|primer/.test(q)) {
+    return profile.fuel;
+  }
+
+  if (/symptom|problem|wrong|describe|happening/.test(q)) {
+    return current.complaint;
+  }
+
+  // Use existing case-specific answers when relevant.
+  if (bestScore >= 2 && bestAnswer) {
+    return bestAnswer;
+  }
+
+  if (/noise|sound|vibration|shake|rattle/.test(q)) {
+    return "I've noticed something unusual while using it, but I haven't figured out where it's coming from.";
+  }
+
+  if (/belt|chain|blade|shaft|clutch|bearing|pulley/.test(q)) {
+    return "I haven't taken anything apart to check those parts.";
+  }
+
+  if (/spark|ignition|battery|electrical|voltage/.test(q)) {
+    return "I haven't tested that system. I only know what happens when I try to operate it.";
+  }
+
+  if (/maintenance|service|repair|replaced|changed/.test(q)) {
+    return "I haven't had that system checked recently.";
+  }
+
+  if (/oil|lubrication|grease/.test(q)) {
+    return "I haven't checked the lubrication condition yet.";
+  }
+
+  if (/water|pressure|spray|hose/.test(q) &&
+      current.equipment === "Pressure washer") {
+    return profile.running;
+  }
+
+  return "I'm not sure about that. I can tell you what the machine does when I use it, but you may need to inspect it.";
+}
 
     function askCustomer() {
       if (diagnosed || !current) return;
