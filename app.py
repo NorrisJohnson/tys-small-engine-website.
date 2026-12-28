@@ -89,6 +89,55 @@ def submit_repair_request():
         return jsonify({
             "success": False,
             "message": "Please enter a valid email address."
+        }), 400     # Verify Cloudflare Turnstile before sending email
+    turnstile_secret = os.environ.get("TURNSTILE_SECRET_KEY")
+    turnstile_token = str(data.get("turnstileToken") or "")
+
+    if not turnstile_secret:
+        return jsonify({
+            "success": False,
+            "message": "Security verification is not configured."
+        }), 503
+
+    if not turnstile_token or len(turnstile_token) > 2048:
+        return jsonify({
+            "success": False,
+            "message": "Please complete the security verification."
+        }), 400
+
+    verification_payload = {
+        "secret": turnstile_secret,
+        "response": turnstile_token
+    }
+
+    verification_request = Request(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        data=json.dumps(verification_payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    try:
+        with urlopen(verification_request, timeout=10) as response:
+            verification_result = json.load(response)
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        app.logger.exception("Turnstile verification failed")
+        return jsonify({
+            "success": False,
+            "message": "Security verification is unavailable. Please retry."
+        }), 503
+
+    if not verification_result.get("success"):
+        return jsonify({
+            "success": False,
+            "message": "Security verification failed. Please try again."
+        }), 400
+
+    if verification_result.get("hostname") != "tyssmallenginerepair.com":
+        return jsonify({
+            "success": False,
+            "message": "Security verification was rejected."
         }), 400
 
     # Get secure environment variables from Render
