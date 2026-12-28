@@ -57,6 +57,10 @@ def server_error(error):
 @app.route('/sitemap.xml')
 def sitemap():
     return app.send_static_file('sitemap.xml')
+
+
+@app.post("/api/repair-request")
+@limiter.limit("3 per hour")
 def submit_repair_request():
 
     data = request.get_json(silent=True)
