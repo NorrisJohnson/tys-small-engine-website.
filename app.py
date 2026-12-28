@@ -52,11 +52,9 @@ def server_error(error):
     }), 500
 
 
-@app.post("/api/repair-request")
-@limiter.limit("3 per hour")
-@app.route('/sitemap.xml')
+@@app.route("/sitemap.xml")
 def sitemap():
-    return app.send_static_file('sitemap.xml')
+    return app.send_static_file("sitemap.xml")
 
 
 @app.post("/api/repair-request")
