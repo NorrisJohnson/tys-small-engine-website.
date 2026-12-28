@@ -1,4 +1,10 @@
 import os
+import json
+import re
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+
+from flask import request, jsonify
 from flask import Flask, render_template
 app = Flask(__name__)
 @app.get("/")
@@ -8,4 +14,109 @@ def home():
 def health():
     return {"status": "ok"}
 if __name__ == "__main__":
+    @app.route("/api/repair-request", methods=["POST"])
+def submit_repair_request():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Invalid request."
+        }), 400
+
+    fields = {
+        "name": str(data.get("name") or "").strip(),
+        "phone": str(data.get("phone") or "").strip(),
+        "email": str(data.get("email") or "").strip(),
+        "equipment": str(data.get("equipment") or "").strip(),
+        "model": str(data.get("model") or "").strip(),
+        "problem": str(data.get("problem") or "").strip()
+    }
+
+    limits = {
+        "name": 100,
+        "phone": 30,
+        "email": 150,
+        "equipment": 100,
+        "model": 150,
+        "problem": 2000
+    }
+
+    required = ["name", "phone", "email", "equipment", "problem"]
+
+    if any(not fields[key] for key in required):
+        return jsonify({
+            "success": False,
+            "message": "Please complete all required fields."
+        }), 400
+
+    if any(len(value) > limits[key] for key, value in fields.items()):
+        return jsonify({
+            "success": False,
+            "message": "One or more fields are too long."
+        }), 400
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", fields["email"]):
+        return jsonify({
+            "success": False,
+            "message": "Please enter a valid email address."
+        }), 400
+
+    api_key = os.environ.get("RESEND_API_KEY")
+    sender = os.environ.get("RESEND_FROM_EMAIL")
+
+    if not api_key or not sender:
+        return jsonify({
+            "success": False,
+            "message": "Online requests are not configured yet."
+        }), 503
+
+    body = "\n".join([
+        "NEW REPAIR REQUEST",
+        "",
+        f"Customer: {fields['name']}",
+        f"Phone: {fields['phone']}",
+        f"Email: {fields['email']}",
+        f"Equipment: {fields['equipment']}",
+        f"Brand/Model: {fields['model']}",
+        "",
+        "Problem:",
+        fields["problem"]
+    ])
+
+    payload = {
+        "from": sender,
+        "to": ["johnsonnorris602@gmail.com"],
+        "subject": "New Repair Request - Ty's Small Engine Repair",
+        "text": body,
+        "reply_to": fields["email"]
+    }
+
+    email_request = Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json"
+        },
+        method="POST"
+    )
+
+    try:
+        with urlopen(email_request, timeout=10) as response:
+            if response.status not in (200, 201, 202):
+                raise RuntimeError("Email service rejected the request.")
+
+    except (HTTPError, URLError, RuntimeError, TimeoutError):
+        app.logger.exception("Repair request delivery failed")
+        return jsonify({
+            "success": False,
+            "message": "We couldn't send your request. Please call us."
+        }), 502
+
+    return jsonify({
+        "success": True,
+        "message": "Your repair request has been submitted!"
+    }), 200
+    
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
