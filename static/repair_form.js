@@ -60,7 +60,9 @@ document.addEventListener("DOMContentLoaded", function () {
         );
       }
 
-      status.textContent = result.message;
+      status.textContent = result.request_id
+  ? `Your repair request was submitted successfully! Reference number: ${result.request_id}. Please save this number.`
+  : result.message;
       form.reset();
 
     } catch (error) {
