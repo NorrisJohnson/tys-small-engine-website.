@@ -80,7 +80,7 @@
       cursor:pointer;
       margin-top:15px;
     ">
-      Prepare Repair Request
+      Submit Repair Request
     </button>
 
     <p id="repairFormStatus" role="status" aria-live="polite"></p>
@@ -120,10 +120,12 @@
 <script>
 (function () {
   const form = document.getElementById("repairRequestForm");
-
   if (!form) return;
 
-  form.addEventListener("submit", function (event) {
+  const status = document.getElementById("repairFormStatus");
+  const button = form.querySelector('button[type="submit"]');
+
+  form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     if (!form.reportValidity()) return;
@@ -131,30 +133,44 @@
     const value = id =>
       document.getElementById(id).value.trim();
 
-    const subject = "Repair Request - Ty's Small Engine Repair";
+    const data = {
+      name: value("customerName"),
+      phone: value("customerPhone"),
+      email: value("customerEmail"),
+      equipment: value("equipmentType"),
+      model: value("equipmentModel"),
+      problem: value("problemDescription")
+    };
 
-    const body = [
-      "CUSTOMER REPAIR REQUEST",
-      "",
-      "Name: " + value("customerName"),
-      "Phone: " + value("customerPhone"),
-      "Email: " + value("customerEmail"),
-      "Equipment: " + value("equipmentType"),
-      "Brand and Model: " + value("equipmentModel"),
-      "",
-      "Problem Description:",
-      value("problemDescription")
-    ].join("\n");
+    button.disabled = true;
+    status.textContent = "Submitting your repair request...";
 
-    const mailto =
-      "mailto:johnsonnorris602@gmail.com" +
-      "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
+    try {
+      const response = await fetch("/api/repair-request", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      });
 
-    document.getElementById("repairFormStatus").textContent =
-      "Your email application should open. Please send the email to complete your request.";
+      const result = await response.json();
 
-    window.location.href = mailto;
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Unable to submit repair request."
+        );
+      }
+
+      status.textContent = result.message;
+      form.reset();
+
+    } catch (error) {
+      status.textContent =
+        error.message || "Submission failed. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
   });
 })();
 </script></p>
