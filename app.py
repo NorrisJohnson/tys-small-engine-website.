@@ -1,37 +1,58 @@
-import uuid
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 import os
-import json
 import re
+import json
+import uuid
+import logging
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 from flask import Flask, render_template, request, jsonify
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
-
-# Initialize Flask
 app = Flask(__name__)
+
+logging.basicConfig(level=logging.INFO)
+
 limiter = Limiter(
     key_func=get_remote_address,
     app=app,
-    storage_uri="memory://"
+    storage_uri=os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
 )
 
-# Homepage
+
 @app.get("/")
 def home():
     return render_template("index.html")
 
 
-# Health check
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return jsonify({"status": "ok"})
 
 
-# Customer repair request endpoint
-@app.route("/api/repair-request", methods=["POST"])
+@app.errorhandler(429)
+def too_many_requests(error):
+    return jsonify({
+        "success": False,
+        "message": (
+            "Too many repair requests. "
+            "Please wait before trying again or call (910) 660-9720."
+        )
+    }), 429
+
+
+@app.errorhandler(500)
+def server_error(error):
+    app.logger.error("Server error: %s", error)
+
+    return jsonify({
+        "success": False,
+        "message": "A server error occurred. Please try again later."
+    }), 500
+
+
+@app.post("/api/repair-request")
 @limiter.limit("3 per hour")
 def submit_repair_request():
 
@@ -40,20 +61,9 @@ def submit_repair_request():
     if not isinstance(data, dict):
         return jsonify({
             "success": False,
-            "message": "Invalid request."
+            "message": "Invalid request format. Please refresh the page."
         }), 400
 
-    # Collect customer information
-    fields = {
-        "name": str(data.get("name") or "").strip(),
-        "phone": str(data.get("phone") or "").strip(),
-        "email": str(data.get("email") or "").strip(),
-        "equipment": str(data.get("equipment") or "").strip(),
-        "model": str(data.get("model") or "").strip(),
-        "problem": str(data.get("problem") or "").strip()
-    }
-
-    # Maximum allowed field lengths
     limits = {
         "name": 100,
         "phone": 30,
@@ -63,7 +73,27 @@ def submit_repair_request():
         "problem": 2000
     }
 
-    # Required fields
+    fields = {}
+
+    for key, maximum in limits.items():
+        value = data.get(key, "")
+
+        if not isinstance(value, str):
+            return jsonify({
+                "success": False,
+                "message": "Invalid form information."
+            }), 400
+
+        value = value.strip()
+
+        if len(value) > maximum:
+            return jsonify({
+                "success": False,
+                "message": "One or more fields are too long."
+            }), 400
+
+        fields[key] = value
+
     required = [
         "name",
         "phone",
@@ -72,24 +102,12 @@ def submit_repair_request():
         "problem"
     ]
 
-    # Validate required fields
     if any(not fields[key] for key in required):
         return jsonify({
             "success": False,
             "message": "Please complete all required fields."
         }), 400
 
-    # Validate field lengths
-    if any(
-        len(value) > limits[key]
-        for key, value in fields.items()
-    ):
-        return jsonify({
-            "success": False,
-            "message": "One or more fields are too long."
-        }), 400
-
-    # Validate email format
     if not re.fullmatch(
         r"[^@\s]+@[^@\s]+\.[^@\s]+",
         fields["email"]
@@ -97,121 +115,116 @@ def submit_repair_request():
         return jsonify({
             "success": False,
             "message": "Please enter a valid email address."
-        }), 400     # Verify Cloudflare Turnstile before sending email
-    turnstile_secret = os.environ.get("TURNSTILE_SECRET_KEY")
-    turnstile_token = str(data.get("turnstileToken") or "")
+        }), 400
 
-    if not turnstile_secret:
+    # Cloudflare Turnstile verification
+
+    secret = os.environ.get("TURNSTILE_SECRET_KEY")
+    token = data.get("turnstileToken", "")
+
+    if not secret:
         return jsonify({
             "success": False,
             "message": "Security verification is not configured."
         }), 503
 
-    if not turnstile_token or len(turnstile_token) > 2048:
+    if not isinstance(token, str) or not token or len(token) > 2048:
         return jsonify({
             "success": False,
             "message": "Please complete the security verification."
         }), 400
 
-    verification_payload = {
-        "secret": turnstile_secret,
-        "response": turnstile_token
-    }
-
     verification_request = Request(
         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-        data=json.dumps(verification_payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        data=json.dumps({
+            "secret": secret,
+            "response": token
+        }).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "TysSmallEngineRepair/1.0"
+        },
         method="POST"
     )
 
     try:
         with urlopen(verification_request, timeout=10) as response:
-            verification_result = json.load(response)
+            verification = json.load(response)
 
     except (HTTPError, URLError, TimeoutError, ValueError):
-        app.logger.exception("Turnstile verification failed")
+        app.logger.exception("Turnstile verification unavailable")
+
         return jsonify({
             "success": False,
-            "message": "Security verification is unavailable. Please retry."
+            "message": "Security verification unavailable. Please retry."
         }), 503
 
-    if not verification_result.get("success"):
+    if (
+        not verification.get("success")
+        or verification.get("hostname") != "tyssmallenginerepair.com"
+    ):
         return jsonify({
             "success": False,
-            "message": "Security verification failed. Please try again."
+            "message": "Security verification failed. Please retry."
         }), 400
 
-    if verification_result.get("hostname") != "tyssmallenginerepair.com":
-        return jsonify({
-            "success": False,
-            "message": "Security verification was rejected."
-        }), 400
+    # Email configuration
 
-    # Get secure environment variables from Render
     api_key = os.environ.get("RESEND_API_KEY")
     sender = os.environ.get("RESEND_FROM_EMAIL")
 
     if not api_key or not sender:
-            return jsonify({
-        "success": True,
-        "request_id": request_id,
-        "message": (
-            "Your repair request was submitted successfully! "
-            f"Your reference number is {request_id}. "
-            "Please save this number."
-        )
-    }), 200
+        return jsonify({
+            "success": False,
+            "message": "Email delivery is not configured."
+        }), 503
 
-    # Create repair request email
-    request_id = uuid.uuid4().hex[:10].upper()
+    # Generate a unique repair request reference
+
+    request_id = uuid.uuid4().hex[:12].upper()
+
     body = "\n".join([
-        "NEW REPAIR REQUEST",
+        "TY'S SMALL ENGINE REPAIR",
+        "NEW CUSTOMER REPAIR REQUEST",
         "",
-        f"Repair Request Number: {request_id}",
+        f"Reference Number: {request_id}",
+        "",
         f"Customer: {fields['name']}",
         f"Phone: {fields['phone']}",
         f"Email: {fields['email']}",
         f"Equipment: {fields['equipment']}",
-        f"Brand/Model: {fields['model']}",
+        f"Brand and Model: {fields['model']}",
         "",
         "Problem Description:",
         fields["problem"]
     ])
 
-    # Email information
     payload = {
         "from": sender,
         "to": ["johnsonnorris602@gmail.com"],
-        "subject": "New Repair Request - Ty's Small Engine Repair",
-        "text": body,
-        "reply_to": fields["email"]
+        "reply_to": fields["email"],
+        "subject": f"Repair Request {request_id}",
+        "text": body
     }
 
-    # Prepare Resend API request
     email_request = Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
         headers={
-    "Authorization": f"Bearer {api_key}",
-    "Content-Type": "application/json",
-    "User-Agent": "TysSmallEngineRepair/1.0"
-},
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "TysSmallEngineRepair/1.0"
+        },
         method="POST"
     )
 
-    # Send repair request email
     try:
-        with urlopen(email_request, timeout=10) as response:
+        with urlopen(email_request, timeout=15) as response:
             if response.status not in (200, 201, 202):
-                raise RuntimeError(
-                    "Email service rejected the request."
-                )
+                raise RuntimeError("Email service rejected the request.")
 
-    except (HTTPError, URLError, RuntimeError, TimeoutError):
-        app.logger.exception(
-            "Repair request delivery failed"
-        )
+    except (HTTPError, URLError, TimeoutError, RuntimeError):
+        app.logger.exception("Repair request email delivery failed")
 
         return jsonify({
             "success": False,
@@ -221,8 +234,7 @@ def submit_repair_request():
             )
         }), 502
 
-    # Successful submission
-        return jsonify({
+    return jsonify({
         "success": True,
         "request_id": request_id,
         "message": (
@@ -232,17 +244,7 @@ def submit_repair_request():
         )
     }), 200
 
-@app.errorhandler(429)
-def rate_limit_exceeded(error):
-    return jsonify({
-        "success": False,
-        "message": (
-            "Too many repair requests. "
-            "Please wait before submitting another request, "
-            "or call (910) 660-9720."
-        )
-    }), 429
-# Run locally
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
