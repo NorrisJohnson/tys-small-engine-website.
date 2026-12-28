@@ -52,7 +52,21 @@ document.addEventListener("DOMContentLoaded", function () {
         body: JSON.stringify(data)
       });
 
-      const result = await response.json();
+     const contentType = response.headers.get("content-type") || "";
+
+if (!contentType.includes("application/json")) {
+  if (response.status === 429) {
+    throw new Error(
+      "Too many repair requests. Please wait before trying again."
+    );
+  }
+
+  throw new Error(
+    `Server returned HTTP ${response.status}. Please try again later.`
+  );
+}
+
+const result = await response.json();
 
       if (!response.ok || !result.success) {
         throw new Error(
