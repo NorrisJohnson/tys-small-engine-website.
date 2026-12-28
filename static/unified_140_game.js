@@ -1,6 +1,5 @@
-// Ty's Small Engine Repair
-// Unified 140-Case Diagnostic Game
-// Improved Customer Diagnostic Interview
+// TY'S SMALL ENGINE REPAIR
+// 140-CASE DIAGNOSTIC GAME
 
 (async function () {
   "use strict";
@@ -12,52 +11,192 @@
     return;
   }
 
-  function extractData(source, variable, opening, closing) {
-    const marker = "const " + variable;
-    const start = source.indexOf(marker);
+  // Each entry:
+  // Fault | Customer complaint | Diagnostic clue
 
-    if (start === -1) {
-      throw new Error("Missing " + variable);
-    }
+  const equipmentCases = {
 
-    const begin = source.indexOf(opening, start);
+    "Lawn Mower": [
+      ["Clogged carburetor jet", "It only runs with the choke on.", "The mower sat with gasoline in it all winter."],
+      ["Stale gasoline", "It will not start after sitting for months.", "The fuel smells old and the tank was never drained."],
+      ["Fouled spark plug", "It sputters and is difficult to start.", "The spark plug is dark and wet."],
+      ["Dirty air filter", "It bogs down and blows dark smoke.", "The air filter is packed with grass and dust."],
+      ["Sheared flywheel key", "The starter kicks backward when I pull it.", "The blade struck a stump before the problem started."],
+      ["Bent crankshaft", "The mower vibrates badly while running.", "It hit a large rock during mowing."],
+      ["Bent cutting blade", "The grass is being cut unevenly.", "One end of the blade looks bent."],
+      ["Blocked discharge chute", "Grass keeps collecting underneath the mower.", "Wet grass is packed into the discharge opening."],
+      ["Low engine oil", "The engine became very hot and started knocking.", "The dipstick shows very little oil."],
+      ["Failed ignition coil", "It stops running when hot but restarts cold.", "Spark disappears after the engine warms up."],
+      ["Blocked fuel tank vent", "It runs for several minutes and then quits.", "Loosening the gas cap seems to help."],
+      ["Sticking carburetor float", "Gasoline leaks from the carburetor.", "Fuel drips from the air-filter housing."],
+      ["Worn piston rings", "It burns oil and has very little power.", "Blue smoke continues after the engine warms up."],
+      ["Incorrect valve clearance", "It is difficult to start when hot.", "The problem has gradually become worse."],
+      ["Loose drive belt", "The engine runs but the mower barely moves.", "The self-propelled drive belt slips."],
+      ["Worn wheel drive gear", "One drive wheel stops pulling.", "The wheel makes a clicking noise under load."],
+      ["Broken recoil spring", "The starter rope will not retract.", "The rope hangs outside the starter housing."],
+      ["Clogged muffler screen", "The engine cannot reach full speed.", "The exhaust screen is covered with carbon."],
+      ["Loose blade adapter", "There is a rattling noise beneath the mower.", "The blade mounting hub has movement."],
+      ["Damaged safety cable", "The engine stops even while I hold the handle.", "The safety cable feels loose."]
+    ],
 
-    if (begin === -1) {
-      throw new Error("Invalid data for " + variable);
-    }
+    "String Trimmer": [
+      ["Clogged carburetor screen", "It starts but stalls when I accelerate.", "It has been sitting with old mixed fuel."],
+      ["Cracked fuel line", "Gasoline leaks around the fuel tank.", "The fuel hose is brittle and cracked."],
+      ["Blocked fuel filter", "It idles but bogs at full throttle.", "The filter inside the tank looks dirty."],
+      ["Damaged primer bulb", "The primer will not fill with gasoline.", "The primer bulb is cracked."],
+      ["Clogged spark arrestor", "It will not reach full speed.", "Carbon covers the muffler screen."],
+      ["Incorrect fuel mixture", "It smokes heavily and lacks power.", "Too much two-stroke oil was added to the gasoline."],
+      ["Scored cylinder", "It suddenly lost compression.", "The engine overheated before losing power."],
+      ["Damaged clutch", "The trimmer head turns unpredictably.", "There is rattling near the clutch housing."],
+      ["Broken drive shaft", "The engine revs but the head will not spin.", "The drive shaft rattles inside the tube."],
+      ["Worn gear head", "The cutting head makes a grinding noise.", "The gearbox gets unusually hot."],
+      ["Jammed line spool", "The cutting line will not advance.", "The line is tangled inside the spool."],
+      ["Failed ignition module", "It loses spark after running a while.", "Spark returns after the engine cools."],
+      ["Blocked tank vent", "It runs briefly and then quits.", "Opening the fuel cap helps temporarily."],
+      ["Cracked intake boot", "The idle races and cannot be adjusted.", "The rubber intake connector has a split."],
+      ["Loose carburetor mounting", "The engine surges at idle.", "The carburetor moves slightly on its mounting."],
+      ["Fouled spark plug", "It takes many pulls to start.", "The plug is oily and dark."],
+      ["Damaged throttle cable", "The trigger does not increase engine speed.", "The throttle linkage does not move fully."],
+      ["Blocked air filter", "It smokes and bogs during acceleration.", "The foam filter is dirty."],
+      ["Worn crankshaft seals", "It has a high, unstable idle.", "Carburetor adjustments do not correct the lean condition."],
+      ["Damaged stop switch", "The engine will not shut off.", "The stop switch does nothing."]
+    ],
 
-    let depth = 0;
-    let quoted = false;
-    let escaped = false;
+    "Chainsaw": [
+      ["Pinched guide bar rails", "The chain binds in the guide bar.", "The bar was pinched while cutting a fallen tree."],
+      ["Blocked air filter", "The saw loses power after cutting.", "Sawdust covers the air filter."],
+      ["Leaking impulse hose", "It starts but dies when I accelerate.", "The small fuel-pump impulse hose is cracked."],
+      ["Stripped oil pump gear", "The chain receives no oil.", "The oil pump drive gear has worn teeth."],
+      ["Blocked bar oil passage", "The guide bar gets extremely hot.", "Oil is not reaching the bar lubrication hole."],
+      ["Dull cutting chain", "It produces sawdust instead of wood chips.", "The chain requires excessive pressure to cut."],
+      ["Overtightened chain", "The chain is difficult to move.", "The chain became tight after adjustment."],
+      ["Worn clutch bearing", "There is squealing near the chain drive.", "The clutch drum has excessive play."],
+      ["Blocked spark arrestor", "The engine idles but will not accelerate.", "The muffler screen is covered with carbon."],
+      ["Cracked intake manifold", "The engine races at idle.", "The rubber intake manifold has a split."],
+      ["Stale fuel mixture", "It will not start after storage.", "Old two-stroke fuel was left in the tank."],
+      ["Blocked fuel filter", "It loses power during long cuts.", "Fuel delivery becomes weak under load."],
+      ["Failed ignition coil", "It quits when hot and restarts cold.", "There is no spark immediately after it stalls."],
+      ["Scored piston", "The engine suddenly lost compression.", "The saw overheated during operation."],
+      ["Damaged chain brake", "The chain brake will not engage.", "The front hand guard moves without normal resistance."],
+      ["Broken recoil spring", "The starter rope stays extended.", "The recoil spring no longer retracts the rope."],
+      ["Blocked tank vent", "The saw runs briefly and quits.", "Loosening the fuel cap helps."],
+      ["Worn drive sprocket", "The chain jumps under load.", "The sprocket teeth are deeply grooved."],
+      ["Leaking crankshaft seal", "The engine runs unusually lean.", "The idle remains unstable after carburetor adjustment."],
+      ["Leaking decompression valve", "It is difficult to start and hisses.", "The decompression valve does not seal."]
+    ],
 
-    for (let i = begin; i < source.length; i++) {
-      const char = source[i];
+    "Generator": [
+      ["Clogged carburetor pilot jet", "The engine surges without a load.", "It sat with gasoline in the carburetor."],
+      ["Tripped circuit breaker", "The engine runs but the outlets have no power.", "The breaker has tripped."],
+      ["Failed voltage regulator", "The output voltage fluctuates.", "Lights brighten and dim while engine speed stays steady."],
+      ["Worn generator brushes", "The engine runs but produces little voltage.", "The slip-ring brushes are worn."],
+      ["Low oil shutdown", "The engine starts and immediately stops.", "The oil warning light comes on."],
+      ["Blocked fuel cap vent", "It stops after running fifteen minutes.", "Opening the fuel cap helps it restart."],
+      ["Clogged fuel filter", "It bogs when a heavy load is connected.", "Fuel flow from the tank is weak."],
+      ["Fouled spark plug", "It misfires and starts poorly.", "The plug is black and wet."],
+      ["Sticking choke", "It runs rough and produces black smoke.", "The choke remains partly closed."],
+      ["Loose governor linkage", "Engine speed hunts under changing loads.", "The governor spring is loose."],
+      ["Electrical overload", "The breaker trips when appliances start.", "Several large appliances are connected."],
+      ["Damaged outlet", "One receptacle works intermittently.", "The outlet is loose and discolored."],
+      ["Stator winding failure", "The engine runs but produces no electricity.", "The stator winding has abnormal resistance."],
+      ["Rotor excitation failure", "The generator produces no output after storage.", "The engine runs normally but output remains zero."],
+      ["Blocked cooling fins", "The engine overheats during extended use.", "Dust and leaves cover the cooling shroud."],
+      ["Incorrect engine speed", "The electrical frequency is too low.", "The engine runs below its specified speed."],
+      ["Weak starting battery", "The electric starter only clicks.", "Battery voltage drops significantly during starting."],
+      ["Corroded battery terminal", "The starter works only when I move the cable.", "Corrosion surrounds the battery terminal."],
+      ["Failed starter solenoid", "Turning the key makes a click but no crank.", "The battery tests good but the solenoid does not engage."],
+      ["Restricted exhaust", "The engine sounds muffled and loses power.", "The exhaust screen is covered with soot."]
+    ],
 
-      if (quoted) {
-        if (escaped) {
-          escaped = false;
-        } else if (char === "\\") {
-          escaped = true;
-        } else if (char === '"') {
-          quoted = false;
-        }
-        continue;
-      }
+    "Pressure Washer": [
+      ["Clogged spray nozzle", "The spray is weak and pulses.", "Grit is blocking the nozzle opening."],
+      ["Worn pump seals", "Water leaks underneath the pump.", "Water drips even when the hoses are tight."],
+      ["Sticking unloader valve", "Pressure rises and falls unexpectedly.", "The unloader valve does not move smoothly."],
+      ["Air entering inlet hose", "The spray sputters constantly.", "The inlet hose connection is loose."],
+      ["Blocked inlet screen", "Water pressure falls during use.", "Sediment covers the inlet filter."],
+      ["Worn pump check valves", "The pump produces pulsating pressure.", "The pump sounds uneven with steady water supply."],
+      ["Leaking thermal relief valve", "Water drips from a small pump valve.", "The machine was left running without spraying."],
+      ["Cracked pressure hose", "Water sprays from the hose.", "The high-pressure hose has a visible split."],
+      ["Damaged spray gun", "Water flows even when I release the trigger.", "The trigger valve sticks."],
+      ["Worn pump packings", "Pressure is low and water leaks near the plungers.", "The leak increases under pressure."],
+      ["Insufficient water supply", "The pump chatters and pressure drops.", "The garden hose is kinked."],
+      ["Clogged engine carburetor", "The engine only runs with the choke on.", "The washer sat with old gasoline."],
+      ["Failed ignition coil", "The engine quits after warming up.", "Spark disappears until the engine cools."],
+      ["Low oil shutdown", "The engine starts and stops immediately.", "The low-oil warning activates."],
+      ["Broken pump coupling", "The engine runs but the pump makes no pressure.", "There is rattling between the engine and pump."],
+      ["Blocked chemical injector", "The washer will not draw detergent.", "The soap hose stays full while spraying."],
+      ["Incorrect spray nozzle", "Pressure is much lower than expected.", "A nozzle from a different pressure washer was installed."],
+      ["Freeze-damaged pump", "Water leaks from the pump housing.", "The machine was stored outside during freezing weather."],
+      ["Loose pump drive belt", "The pump squeals under load.", "The drive belt slips when spraying."],
+      ["Blocked bypass passage", "Pressure remains high when the trigger is released.", "The unloader cycles rapidly with the spray gun closed."]
+    ],
 
-      if (char === '"') {
-        quoted = true;
-      } else if (char === opening) {
-        depth++;
-      } else if (char === closing) {
-        depth--;
+    "Leaf Blower": [
+      ["Broken recoil spring", "The starter rope does not retract.", "The rope stays outside the starter housing."],
+      ["Blocked intake screen", "The blower produces weak airflow.", "Leaves cover the fan intake."],
+      ["Damaged impeller", "The blower rattles and moves very little air.", "The fan struck gravel."],
+      ["Cracked blower tube", "Air escapes before reaching the nozzle.", "The plastic blower tube has a split."],
+      ["Blocked fuel filter", "It idles but bogs under throttle.", "The fuel filter is dark and dirty."],
+      ["Clogged carburetor jet", "It only runs with the choke partly on.", "The blower sat unused with gasoline."],
+      ["Dirty air filter", "It smokes and loses power.", "The filter is covered with dust."],
+      ["Clogged muffler screen", "The engine cannot reach normal speed.", "The spark arrestor is covered with soot."],
+      ["Leaking fuel line", "Gasoline drips from the housing.", "The fuel hose is cracked."],
+      ["Damaged primer bulb", "The primer does not draw gasoline.", "The bulb has a visible split."],
+      ["Failed ignition module", "It quits after ten minutes.", "Spark returns after the engine cools."],
+      ["Fouled spark plug", "It starts poorly and sputters.", "The spark plug is dark and wet."],
+      ["Blocked tank vent", "It runs briefly and then quits.", "Opening the fuel cap helps."],
+      ["Loose throttle cable", "The trigger does not increase engine speed.", "The throttle linkage barely moves."],
+      ["Worn crankshaft seals", "The engine races at idle.", "Carburetor adjustment does not correct the lean condition."],
+      ["Loose flywheel", "It vibrates and makes a tapping noise.", "The problem started after an impact."],
+      ["Warped fan housing", "The impeller rubs inside the housing.", "The plastic fan housing is distorted."],
+      ["Blocked exhaust port", "The engine loses power and sounds muffled.", "Carbon buildup is visible at the exhaust outlet."],
+      ["Damaged stop switch", "The engine will not shut off.", "The stop switch does not respond."],
+      ["Incorrect fuel mixture", "It overheats and smells unusual.", "Straight gasoline was used in a two-stroke engine."]
+    ],
 
-        if (depth === 0) {
-          return JSON.parse(source.slice(begin, i + 1));
-        }
-      }
-    }
+    "Go-Kart": [
+      ["Dirty carburetor", "It starts but stalls when I accelerate.", "The kart sat with gasoline in the tank."],
+      ["Worn centrifugal clutch", "The engine revs but the kart barely moves.", "The clutch smells hot after driving."],
+      ["Loose drive chain", "The kart jerks during acceleration.", "The drive chain hangs loose."],
+      ["Worn sprocket", "The chain skips even after adjustment.", "The sprocket teeth are hooked."],
+      ["Sticking throttle cable", "The engine stays revved when I release the pedal.", "The throttle cable does not return smoothly."],
+      ["Weak throttle return spring", "The throttle remains partly open.", "The pedal returns slowly."],
+      ["Fouled spark plug", "The engine sputters and starts poorly.", "The plug is black and wet."],
+      ["Blocked fuel filter", "It bogs during long acceleration.", "Fuel delivery is weak."],
+      ["Loose engine mount", "The kart shakes badly under throttle.", "Engine mounting bolts are loose."],
+      ["Worn axle bearing", "The rear wheel makes a rumbling noise.", "The axle bearing has excessive play."],
+      ["Dragging brake caliper", "The kart feels slow and the brake gets hot.", "The rear wheel is difficult to turn."],
+      ["Worn brake pads", "The kart takes longer to stop.", "The brake pads are very thin."],
+      ["Low tire pressure", "The kart pulls toward one side.", "One tire has noticeably less air."],
+      ["Bent steering tie rod", "The steering wheel is crooked.", "The kart recently struck a curb."],
+      ["Damaged kill switch", "The engine will not shut off.", "The stop-switch wires are loose."],
+      ["Incorrect valve clearance", "It is difficult to start when hot.", "Compression seems weak after the engine warms up."],
+      ["Worn piston rings", "The engine burns oil and loses power.", "Blue exhaust smoke appears during acceleration."],
+      ["Failed ignition coil", "The engine cuts out when hot.", "Spark returns after cooling."],
+      ["Broken torque converter belt", "The engine revs but the kart will not accelerate.", "The converter belt has split."],
+      ["Sticking torque converter sheave", "The kart hesitates and then lurches.", "The drive pulley does not move smoothly."]
+    ]
+  };
 
-    throw new Error("Incomplete data in " + variable);
+  // Build the complete case library.
+
+  const cases = [];
+
+  Object.entries(equipmentCases).forEach(([equipment, entries]) => {
+    entries.forEach(([fault, complaint, clue]) => {
+      cases.push({
+        id: cases.length + 1,
+        equipment,
+        fault,
+        complaint,
+        clue
+      });
+    });
+  });
+
+  if (cases.length !== 140) {
+    console.error("Expected 140 cases, found:", cases.length);
+    return;
   }
 
   function shuffle(items) {
@@ -65,668 +204,430 @@
 
     for (let i = result.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
+
       [result[i], result[j]] = [result[j], result[i]];
     }
 
     return result;
   }
 
-  // Diagnostic profiles provide observable symptoms,
-  // not an automatic statement of the broken part.
-  // Case-specific customer interviews.
-// Each fault has observable symptoms and customer answers.
+  let deck = shuffle(cases);
+  let position = 0;
 
-const caseInterviews = {
-  "Restricted carburetor main passage": {
-    complaint: "My mower starts, but it dies when I try to speed it up.",
-    questions: [
-      ["Does it start normally?",
-       "It usually starts after a couple of pulls."],
-      ["Does it idle?",
-       "Yes, it can sit there idling, but it struggles when I speed it up."],
-      ["Does using the choke help?",
-       "Yes, it runs a little better when I move the choke partway on."],
-      ["Did it sit with gasoline?",
-       "Yes, I left gas in it while it was sitting for a few months."],
-      ["Have you tried fresh gas?",
-       "Yes, but it still hesitates when I give it more throttle."]
-    ],
-    inspection: "Check fuel delivery and carburetor passages for restrictions."
-  },
+  let money = 0;
+  let reputation = 0;
+  let consecutiveWrongAnswers = 0;
 
-  "Sheared flywheel key": {
-    complaint: "My mower hit a stump, and now it kicks back when I pull the starter rope.",
-    questions: [
-      ["When did the problem start?",
-       "Immediately after the blade hit the stump."],
-      ["Does the starter rope pull normally?",
-       "No, sometimes it jerks backward really hard."],
-      ["Did the engine stop suddenly?",
-       "Yes, it stopped as soon as the blade hit."],
-      ["Does the engine start?",
-       "It hasn't started properly since the impact."],
-      ["Was there any vibration?",
-       "I noticed shaking when I tried starting it afterward."]
-    ],
-    inspection: "Inspect the flywheel key and check the blade and crankshaft for impact damage."
-  },
+  let current = null;
+  let diagnosed = false;
+  let questionCount = 0;
 
-  "Restricted spark arrestor screen": {
-    complaint: "My weed eater starts, but it doesn't have much power when I squeeze the trigger.",
-    questions: [
-      ["Does it idle normally?",
-       "Yes, it sits there idling pretty well."],
-      ["What happens at full throttle?",
-       "It sounds muffled and won't reach its normal speed."],
-      ["Has the problem gotten worse?",
-       "Yes, it gradually started losing power."],
-      ["Does it smoke?",
-       "I've noticed more exhaust smoke than I remember."],
-      ["Have you serviced the exhaust?",
-       "No, I've never cleaned anything around the muffler."]
-    ],
-    inspection: "Inspect the spark arrestor screen for carbon buildup."
-  }
-};
-  caseInterviews
-  const profiles = [
-    {
-      match: /fuel cap vent|fuel tank vent/i,
-      complaint: "It starts and runs for a while, then begins losing power and stops.",
-      start: "Yes, it usually starts again after sitting for a little while.",
-      running: "It runs normally at first, then gradually begins acting like it's running out of gas.",
-      fuel: "There's fuel in the tank. I haven't checked the cap vent.",
-      history: "It seems worse after the machine has been running for several minutes.",
-      inspection: "Check for restricted tank venting using the manufacturer's recommended procedure."
-    },
-    {
-      match: /carburetor|metering diaphragm|primer|fuel pickup|fuel filter|fuel impulse|choke|fuel bowl/i,
-      complaint: "The engine is difficult to start or doesn't keep running properly.",
-      start: "Sometimes it starts after several pulls, but other times it won't.",
-      running: "It may hesitate, surge, or stall when I try to use it.",
-      fuel: "I haven't checked the fuel system closely.",
-      history: "The running problem has been getting more noticeable.",
-      inspection: "Check fuel condition, fuel delivery, and carburetor operation."
-    },
-    {
-      match: /spark|ignition|ground wire|stop switch/i,
-      complaint: "Sometimes the engine won't start, or it unexpectedly stops running.",
-      start: "The engine turns over, but it doesn't always fire.",
-      running: "When it does run, it sometimes cuts out without warning.",
-      fuel: "I haven't noticed anything unusual about the fuel.",
-      history: "The problem is intermittent.",
-      inspection: "Inspect ignition connections and test for spark using approved procedures."
-    },
-    {
-      match: /recoil|starter rope|starter pawl|electric starter/i,
-      complaint: "I'm having trouble getting the engine to turn over with the starter.",
-      start: "The starter doesn't engage or operate the way it used to.",
-      running: "Once the engine starts, it seems to run normally.",
-      fuel: "I don't think fuel is causing the starting mechanism problem.",
-      history: "The starter has been getting harder to use.",
-      inspection: "Inspect the starter mechanism for wear, damage, and proper engagement."
-    },
-    {
-      match: /battery|solenoid|seat safety|pto switch/i,
-      complaint: "The mower isn't starting or engaging its equipment correctly.",
-      start: "Sometimes nothing happens when I turn the key or operate the controls.",
-      running: "I haven't noticed a consistent engine-running problem.",
-      fuel: "The fuel level seems normal.",
-      history: "The electrical or control problem started recently.",
-      inspection: "Check the battery, wiring, safety interlocks, and affected control circuit."
-    },
-    {
-      match: /blade|deck|spindle|idler|belt|pulley|auger|impeller|tine/i,
-      complaint: "The engine runs, but the working part of the machine isn't operating correctly.",
-      start: "The engine starts and runs.",
-      running: "The problem becomes noticeable when I engage the equipment.",
-      fuel: "The engine seems to be getting fuel normally.",
-      history: "I've noticed unusual vibration, noise, or poor operation.",
-      inspection: "With the machine safely disabled, inspect the affected drive and working components."
-    },
-    {
-      match: /clutch|transmission|drive shaft|sprocket|axle|friction drive|traction cable/i,
-      complaint: "The engine runs, but the machine doesn't move or drive properly.",
-      start: "The engine starts normally.",
-      running: "The engine responds, but the drive system doesn't transfer power correctly.",
-      fuel: "I haven't noticed a fuel problem.",
-      history: "The drive problem has become more noticeable during use.",
-      inspection: "Inspect the drive engagement system and related mechanical components."
-    },
-    {
-      match: /brake|wheel bearing|tie rod|steering|tire pressure/i,
-      complaint: "The machine doesn't handle, roll, or stop the way it should.",
-      start: "The engine starts normally.",
-      running: "The engine seems fine, but the machine doesn't behave normally.",
-      fuel: "I haven't noticed any fuel-related symptoms.",
-      history: "The problem is most noticeable when moving or turning.",
-      inspection: "Inspect the wheels, steering, brakes, and related hardware."
-    },
-    {
-      match: /voltage regulator|alternator brushes|stator|rotor|gfci|inverter/i,
-      complaint: "The generator runs, but the electrical output isn't working correctly.",
-      start: "The engine starts and runs.",
-      running: "The engine seems to run, but the connected equipment doesn't get reliable power.",
-      fuel: "I haven't noticed a fuel problem.",
-      history: "The electrical output problem appeared during use.",
-      inspection: "Check outlet protection and electrical output using appropriate test equipment and safety procedures."
-    },
-    {
-      match: /inlet|nozzle|pressure|pump|unloader|chemical injector|water supply|hose|thermal relief/i,
-      complaint: "The pressure washer isn't spraying or building pressure properly.",
-      start: "The engine usually starts.",
-      running: "The engine runs, but the water pressure or spray isn't right.",
-      fuel: "I haven't noticed a fuel-related problem.",
-      history: "The spray performance has become inconsistent.",
-      inspection: "Check water supply, nozzle condition, hoses, valves, and pump operation."
-    },
-    {
-      match: /air filter|muffler|spark arrestor|intake screen|exhaust/i,
-      complaint: "The engine runs poorly and doesn't seem to have its usual power.",
-      start: "It may start, but it doesn't always run smoothly.",
-      running: "It seems to struggle when I try to use it at full power.",
-      fuel: "I haven't found anything unusual in the fuel tank.",
-      history: "The loss of power has gradually become noticeable.",
-      inspection: "Inspect the air intake and exhaust for restrictions."
-    },
-    {
-      match: /oil seal|lubricant|pump oil|gearbox|bearing|gear teeth/i,
-      complaint: "The machine is making unusual noises or isn't operating smoothly.",
-      start: "The engine usually starts normally.",
-      running: "I hear unusual noise or feel vibration while the machine operates.",
-      fuel: "The fuel system doesn't seem to be the issue.",
-      history: "The noise or operating problem has been getting worse.",
-      inspection: "Inspect lubrication condition, mechanical wear, and affected components."
-    },
-    {
-      match: /governor|throttle|spring|linkage|cable/i,
-      complaint: "The engine speed or equipment controls aren't responding normally.",
-      start: "The engine usually starts.",
-      running: "The engine speed doesn't respond the way I expect when I operate the controls.",
-      fuel: "I haven't checked the fuel system.",
-      history: "The control problem became noticeable during normal operation.",
-      inspection: "Inspect the control linkage, springs, and cable operation with the equipment safely disabled."
-    }
-  ];
+  const CORRECT_MONEY = 100;
+  const CORRECT_REPUTATION = 20;
 
-  function getProfile(fault, equipment) {
-    const found = profiles.find(profile =>
-      profile.match.test(fault)
-    );
+  const WRONG_MONEY = -50;
+  const WRONG_REPUTATION = -10;
 
-    return found || {
-      complaint: `My ${equipment.toLowerCase()} isn't working the way it normally does.`,
-      start: "I haven't noticed a clear starting pattern.",
-      running: "The machine doesn't operate normally when I try to use it.",
-      fuel: "I haven't checked the fuel system.",
-      history: "I noticed the problem during normal use.",
-      inspection: "Inspect the affected system using the equipment service manual."
-    };
+  const STREAK_MONEY = -100;
+  const STREAK_REPUTATION = -20;
+
+  game.innerHTML = `
+    <h2>Small Engine Repair Advisor</h2>
+
+    <p id="case-count"></p>
+    <p id="game-money"></p>
+    <p id="game-reputation"></p>
+
+    <h3 id="customer-equipment"></h3>
+    <p id="customer-complaint"></p>
+
+    <h3>Customer Diagnostic Interview</h3>
+
+    <p>
+      Ask the customer questions to identify
+      the most likely mechanical problem.
+    </p>
+
+    <label for="diagnostic-question">
+      Ask the customer a question:
+    </label>
+
+    <input
+      id="diagnostic-question"
+      type="text"
+      placeholder="Type your diagnostic question"
+    >
+
+    <button id="ask-customer" type="button">
+      Ask Customer
+    </button>
+
+    <p id="question-count"></p>
+
+    <div id="interview-history"></div>
+
+    <button id="inspect-equipment" type="button">
+      Inspect Equipment
+    </button>
+
+    <p id="inspection-result"></p>
+
+    <h3>Choose Your Diagnosis</h3>
+
+    <div id="diagnosis-options"></div>
+
+    <p
+      id="diagnosis-result"
+      style="white-space: pre-line"
+    ></p>
+
+    <button id="next-customer" type="button">
+      Next Customer
+    </button>
+  `;
+
+  function get(id) {
+    return game.querySelector("#" + id);
   }
 
-  async function loadCases() {
-    const [originalResponse, extraResponse] = await Promise.all([
-      fetch("/static/realistic_cases.js"),
-      fetch("/static/additional_100_cases.js")
-    ]);
+  function updateScore() {
+    get("game-money").textContent =
+      `Money: $${money}`;
 
-    if (!originalResponse.ok || !extraResponse.ok) {
-      throw new Error("Unable to load repair case files.");
+    get("game-reputation").textContent =
+      `Reputation: ${reputation}`;
+  }
+
+  // Equipment-specific customer interview.
+
+  function customerAnswer(question) {
+    const q = question.toLowerCase();
+
+    const equipment = current.equipment.toLowerCase();
+    const complaint = current.complaint;
+    const clue = current.clue;
+
+    if (
+      q.includes("what equipment") ||
+      q.includes("what machine") ||
+      q.includes("what type")
+    ) {
+      return `It is my ${equipment}.`;
     }
 
-    const originalSource = await originalResponse.text();
-    const extraSource = await extraResponse.text();
-
-    const original = extractData(
-      originalSource, "cases", "[", "]"
-    );
-
-    const equipmentFaults = extractData(
-      extraSource, "equipmentFaults", "{", "}"
-    );
-
-    const additional = [];
-
-    for (const [equipment, faults] of Object.entries(equipmentFaults)) {
-      for (const fault of faults) {
-        const profile = getProfile(fault, equipment);
-
-        additional.push({
-          equipment,
-          fault,
-          complaint: profile.complaint,
-          questions: [],
-          profile,
-          reason:
-            "Confirm the suspected fault through inspection and testing. " +
-            "Repair or replace the defective component according to the " +
-            "manufacturer's service instructions, then verify operation."
-        });
-      }
+    if (
+      q.includes("when") ||
+      q.includes("how long") ||
+      q.includes("started")
+    ) {
+      return `I noticed it recently. ${clue}`;
     }
 
-    return [...original, ...additional].map(repairCase => {
-  const interview = caseInterviews[repairCase.fault];
-
-  if (!interview) {
-    return repairCase;
-  }
-
-  return {
-    ...repairCase,
-    complaint: interview.complaint,
-    questions: interview.questions,
-    inspection: interview.inspection
-  };
-});
-  }
-
-  try {
-    const cases = await loadCases();
-
-    if (cases.length !== 140) {
-      throw new Error(
-        `Expected 140 cases, but found ${cases.length}.`
+    if (
+      q.includes("start") ||
+      q.includes("crank") ||
+      q.includes("pull")
+    ) {
+      return (
+        `When I try to operate my ${equipment}, ` +
+        `${complaint} ${clue}`
       );
     }
 
-    let deck = shuffle(cases);
-let position = 0;
-
-let money = 0;
-let reputation = 0;
-
-// Diagnosis scoring settings
-const CORRECT_MONEY = 100;
-const CORRECT_REPUTATION = 20;
-
-const WRONG_MONEY = -50;
-const WRONG_REPUTATION = -10;
-
-const STREAK_PENALTY_MONEY = -100;
-const STREAK_PENALTY_REPUTATION = -20;
-
-// Track consecutive incorrect diagnoses
-let consecutiveWrongAnswers = 0;
-
-let current = null;
-let diagnosed = false;
-let questionCount = 0;
-
-    game.innerHTML = `
-      <h2>Small Engine Repair Advisor</h2>
-
-      <p id="case-count"></p>
-      <p id="game-money"></p>
-      <p id="game-reputation"></p>
-
-      <h3 id="customer-equipment"></h3>
-      <p id="customer-complaint"></p>
-
-      <h3>Customer Diagnostic Interview</h3>
-
-      <p>
-        Ask as many questions as you need before choosing a diagnosis.
-      </p>
-
-      <label for="diagnostic-question">
-        Ask the customer a question:
-      </label>
-
-      <input
-        id="diagnostic-question"
-        type="text"
-        maxlength="240"
-        placeholder="Type your diagnostic question"
-      >
-
-      <button type="button" id="ask-question">
-        Ask Customer
-      </button>
-
-      <p id="question-count"></p>
-
-      <div
-        id="customer-answer"
-        aria-live="polite"
-        style="white-space:pre-line"
-      ></div>
-
-      <button type="button" id="inspect-equipment">
-        Inspect Equipment
-      </button>
-
-      <p id="inspection-result"></p>
-
-      <h3>Choose Your Diagnosis</h3>
-
-      <div id="diagnosis-options"></div>
-
-      <p id="diagnosis-result" aria-live="polite"></p>
-
-      <button type="button" id="next-customer">
-        Next Customer
-      </button>
-    `;
-
-    const get = id => document.getElementById(id);
-
-    function showCustomer() {
-      if (position >= deck.length) {
-        deck = shuffle(cases);
-        position = 0;
-      }
-
-      current = deck[position++];
-      diagnosed = false;
-      questionCount = 0;
-
-      get("case-count").textContent =
-        `Case ${position} of ${deck.length}`;
-
-      get("game-money").textContent =
-        `Money: $${money}`;
-
-      get("game-reputation").textContent =
-        `Reputation: ${reputation}`;
-
-      get("customer-equipment").textContent =
-        current.equipment;
-
-      get("customer-complaint").textContent =
-        "Customer: " + current.complaint;
-
-      get("customer-answer").replaceChildren();
-      get("inspection-result").textContent = "";
-      get("diagnosis-result").textContent = "";
-      get("diagnostic-question").value = "";
-
-      get("question-count").textContent =
-        "Questions asked: 0";
-
-      get("ask-question").disabled = false;
-      get("diagnostic-question").disabled = false;
-      get("inspect-equipment").disabled = false;
-
-      const options = get("diagnosis-options");
-      options.replaceChildren();
-
-      const alternatives = shuffle(
-        [...new Set(
-          cases
-            .filter(c => c.equipment === current.equipment)
-            .map(c => c.fault)
-            .filter(f => f !== current.fault)
-        )]
-      ).slice(0, 3);
-
-      const choices = shuffle([
-        current.fault,
-        ...alternatives
-      ]);
-
-      choices.forEach(answer => {
-        const button = document.createElement("button");
-
-        button.type = "button";
-        button.textContent = answer;
-
-        button.addEventListener("click", () => {
-          if (diagnosed) return;
-
-         if (answer === current.fault) {
-
-    // Correct diagnosis
-    money += CORRECT_MONEY;
-    reputation += CORRECT_REPUTATION;
-
-    // Reset incorrect answer streak
-    consecutiveWrongAnswers = 0;
-
-    get("diagnosis-result").textContent =
-        "✅ Correct Diagnosis!\n" +
-        "Shop Money: +$100\n" +
-        "Reputation: +20\n\n" +
-        current.reason;
-
-} else {
-
-    // Incorrect diagnosis
-    money += WRONG_MONEY;
-    reputation += WRONG_REPUTATION;
-
-    consecutiveWrongAnswers++;
-
-    let penaltyMessage =
-        "❌ Incorrect Diagnosis!\n" +
-        "Shop Money: -$50\n" +
-        "Reputation: -10\n\n" +
-        "Correct Diagnosis: " + current.fault +
-        "\n" + current.reason;
-
-    // Extra penalty for three consecutive mistakes
-    if (consecutiveWrongAnswers === 3) {
-
-        money += STREAK_PENALTY_MONEY;
-        reputation += STREAK_PENALTY_REPUTATION;
-
-        penaltyMessage +=
-            "\n\n⚠️ THREE CONSECUTIVE WRONG DIAGNOSES!" +
-            "\nAdditional Shop Loss: -$100" +
-            "\nAdditional Reputation Loss: -20";
+    if (
+      q.includes("fuel") ||
+      q.includes("gas") ||
+      q.includes("choke") ||
+      q.includes("carburetor")
+    ) {
+      return (
+        `I have not fully checked the fuel system. ` +
+        `What I noticed is: ${clue}`
+      );
     }
 
-    get("diagnosis-result").textContent =
-        penaltyMessage;
-}
+    if (
+      q.includes("spark") ||
+      q.includes("plug") ||
+      q.includes("ignition")
+    ) {
+      return (
+        `I have not tested the ignition system. ` +
+        `The main symptom is: ${complaint}`
+      );
+    }
 
-          get("game-money").textContent =
-            `Money: $${money}`;
+    if (
+      q.includes("idle") ||
+      q.includes("throttle") ||
+      q.includes("accelerate") ||
+      q.includes("power")
+    ) {
+      return (
+        `When operating the ${equipment}, ` +
+        `${complaint} ${clue}`
+      );
+    }
 
-          get("game-reputation").textContent =
-            `Reputation: ${reputation}`;
+    if (
+      q.includes("noise") ||
+      q.includes("sound") ||
+      q.includes("vibration")
+    ) {
+      return (
+        `The unusual behavior I noticed is: ${complaint}`
+      );
+    }
 
-          get("ask-question").disabled = true;
-          get("diagnostic-question").disabled = true;
-          get("inspect-equipment").disabled = true;
+    if (
+      q.includes("oil") ||
+      q.includes("smoke") ||
+      q.includes("heat") ||
+      q.includes("hot")
+    ) {
+      return (
+        `I noticed this while using my ${equipment}: ${clue}`
+      );
+    }
 
-          options.querySelectorAll("button").forEach(btn => {
-            btn.disabled = true;
-          });
+    if (
+      q.includes("chain") ||
+      q.includes("blade") ||
+      q.includes("belt") ||
+      q.includes("drive")
+    ) {
+      return (
+        `The mechanical symptom is: ${complaint} ${clue}`
+      );
+    }
+
+    if (
+      q.includes("water") ||
+      q.includes("pressure") ||
+      q.includes("pump") ||
+      q.includes("spray")
+    ) {
+      if (current.equipment === "Pressure Washer") {
+        return `${complaint} ${clue}`;
+      }
+
+      return (
+        `I haven't noticed a water-pressure issue ` +
+        `with this ${equipment}. ${complaint}`
+      );
+    }
+
+    if (
+      q.includes("voltage") ||
+      q.includes("electric") ||
+      q.includes("outlet") ||
+      q.includes("breaker")
+    ) {
+      if (current.equipment === "Generator") {
+        return `${complaint} ${clue}`;
+      }
+
+      return (
+        `I haven't checked electrical output. ` +
+        `My complaint is: ${complaint}`
+      );
+    }
+
+    if (
+      q.includes("inspect") ||
+      q.includes("check") ||
+      q.includes("look") ||
+      q.includes("filter")
+    ) {
+      return (
+        `One thing I noticed on my ${equipment} is: ${clue}`
+      );
+    }
+
+    return (
+      `I'm not sure about that specific question, ` +
+      `but my ${equipment} has this problem: ` +
+      `${complaint} ${clue}`
+    );
+  }
+
+  function showCustomer() {
+    if (position >= deck.length) {
+      deck = shuffle(cases);
+      position = 0;
+    }
+
+    current = deck[position];
+    diagnosed = false;
+    questionCount = 0;
+
+    get("case-count").textContent =
+      `Case ${position + 1} of ${deck.length}`;
+
+    get("customer-equipment").textContent =
+      current.equipment;
+
+    get("customer-complaint").textContent =
+      `Customer: "${current.complaint}"`;
+
+    get("question-count").textContent =
+      "Questions asked: 0";
+
+    get("interview-history").replaceChildren();
+
+    get("inspection-result").textContent = "";
+    get("diagnosis-result").textContent = "";
+    get("diagnostic-question").value = "";
+
+    get("next-customer").disabled = true;
+
+    updateScore();
+    showDiagnosisOptions();
+  }
+
+  function showDiagnosisOptions() {
+    const options = get("diagnosis-options");
+
+    options.replaceChildren();
+
+    const alternatives = shuffle(
+      [...new Set(
+        cases
+          .filter(c =>
+            c.equipment === current.equipment &&
+            c.fault !== current.fault
+          )
+          .map(c => c.fault)
+      )]
+    ).slice(0, 3);
+
+    const choices = shuffle([
+      current.fault,
+      ...alternatives
+    ]);
+
+    choices.forEach(answer => {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.textContent = answer;
+
+      button.addEventListener("click", () => {
+        if (diagnosed) return;
+
+        diagnosed = true;
+
+        if (answer === current.fault) {
+          money += CORRECT_MONEY;
+          reputation += CORRECT_REPUTATION;
+
+          consecutiveWrongAnswers = 0;
+
+          get("diagnosis-result").textContent =
+            "Correct Diagnosis!\n" +
+            "Shop Money: +$100\n" +
+            "Reputation: +20\n\n" +
+            "Fault: " + current.fault + "\n" +
+            "Evidence: " + current.clue;
+        } else {
+          money += WRONG_MONEY;
+          reputation += WRONG_REPUTATION;
+
+          consecutiveWrongAnswers++;
+
+          let message =
+            "Incorrect Diagnosis!\n" +
+            "Shop Money: -$50\n" +
+            "Reputation: -10\n\n" +
+            "Your Diagnosis: " + answer + "\n" +
+            "Correct Diagnosis: " + current.fault +
+            "\nEvidence: " + current.clue;
+
+          if (consecutiveWrongAnswers === 3) {
+            money += STREAK_MONEY;
+            reputation += STREAK_REPUTATION;
+
+            message +=
+              "\n\nTHREE CONSECUTIVE MISTAKES!\n" +
+              "Additional Shop Loss: -$100\n" +
+              "Additional Reputation Loss: -20";
+          }
+
+          get("diagnosis-result").textContent = message;
+        }
+
+        updateScore();
+
+        options.querySelectorAll("button").forEach(b => {
+          b.disabled = true;
         });
 
-        options.appendChild(button);
+        get("next-customer").disabled = false;
       });
+
+      options.appendChild(button);
+    });
+  }
+
+  // Ask customer.
+
+  get("ask-customer").addEventListener("click", () => {
+    const input = get("diagnostic-question");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    const answer = customerAnswer(question);
+
+    questionCount++;
+
+    const history = get("interview-history");
+
+    const mechanicLine = document.createElement("p");
+    mechanicLine.textContent = "Mechanic: " + question;
+
+    const customerLine = document.createElement("p");
+    customerLine.textContent = "Customer: " + answer;
+
+    history.appendChild(mechanicLine);
+    history.appendChild(customerLine);
+
+    get("question-count").textContent =
+      `Questions asked: ${questionCount}`;
+
+    input.value = "";
+  });
+
+  // Allow Enter to submit a question.
+
+  get("diagnostic-question").addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        get("ask-customer").click();
+      }
     }
-
-    function findCaseAnswer(question) {
-  const q = question.toLowerCase().trim();
-  const profile = current.profile ||
-    getProfile(current.fault, current.equipment);
-
-  const knownQuestions = current.questions || [];
-
-  // Match questions already written for this case.
-  const stopWords = new Set([
-    "what", "when", "where", "which", "would",
-    "could", "should", "about", "there", "their",
-    "have", "does", "your", "with", "this",
-    "that", "from", "been", "were", "they"
-  ]);
-
-  const words = text => new Set(
-    text.toLowerCase().split(/\W+/)
-      .filter(w => w.length > 3 && !stopWords.has(w))
   );
 
-  const askedWords = words(q);
-  let bestAnswer = "";
-  let bestScore = 0;
+  // Equipment inspection.
 
-  for (const item of knownQuestions) {
-    if (!Array.isArray(item) || item.length < 2) continue;
+  get("inspect-equipment").addEventListener("click", () => {
+    get("inspection-result").textContent =
+      "Inspection Observation: " +
+      current.clue +
+      " Further testing is recommended before repair.";
+  });
 
-    const matchWords = words(String(item[0]));
-    let score = 0;
+  // Next customer.
 
-    for (const word of matchWords) {
-      if (askedWords.has(word)) score++;
-    }
+  get("next-customer").addEventListener("click", () => {
+    if (!diagnosed) return;
 
-    if (score > bestScore) {
-      bestScore = score;
-      bestAnswer = String(item[1]);
-    }
-  }
-  // Prefer a matching case-specific answer over generic profiles.
-if (bestScore >= 2 && bestAnswer) {
-  return bestAnswer;
-}
-  // Check case-specific customer answers first.
-if (bestScore >= 2 && bestAnswer) {
-  return bestAnswer;
-}
-
-  // Prioritize direct questions about observable symptoms.
-  if (/when|how long|first notice|started happening/.test(q)) {
-    return profile.history;
-  }
-
-  if (/start|crank|pull cord|pull rope|turn over/.test(q)) {
-    return profile.start;
-  }
-
-  if (/idle|accelerat|throttle|speed|power|stall|bog|running/.test(q)) {
-    return profile.running;
-  }
-
-  if (/gas|fuel|choke|primer/.test(q)) {
-    return profile.fuel;
-  }
-
-  if (/symptom|problem|wrong|describe|happening/.test(q)) {
-    return current.complaint;
-  }
-
-  // Use existing case-specific answers when relevant.
-  if (bestScore >= 2 && bestAnswer) {
-    return bestAnswer;
-  }
-
-  if (/noise|sound|vibration|shake|rattle/.test(q)) {
-    return "I've noticed something unusual while using it, but I haven't figured out where it's coming from.";
-  }
-
-  if (/belt|chain|blade|shaft|clutch|bearing|pulley/.test(q)) {
-    return "I haven't taken anything apart to check those parts.";
-  }
-
-  if (/spark|ignition|battery|electrical|voltage/.test(q)) {
-    return "I haven't tested that system. I only know what happens when I try to operate it.";
-  }
-
-  if (/maintenance|service|repair|replaced|changed/.test(q)) {
-    return "I haven't had that system checked recently.";
-  }
-
-  if (/oil|lubrication|grease/.test(q)) {
-    return "I haven't checked the lubrication condition yet.";
-  }
-
-  if (/water|pressure|spray|hose/.test(q) &&
-      current.equipment === "Pressure washer") {
-    return profile.running;
-  }
-
-  // Respond naturally to general customer questions.
-if (/how|doing|working|act|behav|tell me|explain|what happens/.test(q)) {
-  return profile.running || current.complaint;
-}
-
-// For unfamiliar questions, provide an observation
-// rather than repeating "I'm not sure."
-return profile.history || profile.running || current.complaint;
-}
-
-    function askCustomer() {
-      if (diagnosed || !current) return;
-
-      const input = get("diagnostic-question");
-      const question = input.value.trim();
-
-      if (!question) {
-        input.focus();
-        return;
-      }
-
-      const answer = findCaseAnswer(question);
-
-      questionCount++;
-
-      const history = get("customer-answer");
-
-      const exchange = document.createElement("div");
-
-      exchange.style.cssText =
-        "margin:12px 0;padding:10px;" +
-        "border:1px solid #888;border-radius:8px;";
-
-      const mechanicLine = document.createElement("p");
-      mechanicLine.textContent =
-        "Mechanic: " + question;
-
-      const customerLine = document.createElement("p");
-      customerLine.textContent =
-        "Customer: " + answer;
-
-      exchange.append(mechanicLine, customerLine);
-      history.appendChild(exchange);
-
-      get("question-count").textContent =
-        `Questions asked: ${questionCount}`;
-
-      input.value = "";
-      input.focus();
-    }
-
-    get("ask-question").addEventListener(
-      "click", askCustomer
-    );
-
-    get("diagnostic-question").addEventListener(
-      "keydown", event => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          askCustomer();
-        }
-      }
-    );
-
-    get("inspect-equipment").addEventListener(
-      "click", () => {
-        if (diagnosed || !current) return;
-
-        const profile = current.profile ||
-          getProfile(current.fault, current.equipment);
-
-        const clue =
-  current.inspection ||
-  profile.inspection ||
-  "Inspect the equipment using the manufacturer's service manual.";
-
-
-        get("inspection-result").textContent =
-          "Inspection: " + clue;
-      }
-    );
-
-    get("next-customer").addEventListener(
-      "click", showCustomer
-    );
-
+    position++;
     showCustomer();
+  });
 
-  } catch (error) {
-    console.error("Unified game error:", error);
-  }
+  showCustomer();
+
 })();
