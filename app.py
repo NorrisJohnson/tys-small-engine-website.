@@ -10,11 +10,14 @@ app = Flask(__name__)
 @app.get("/")
 def home():
     return render_template("index.html")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
-if __name__ == "__main__":
-    @app.route("/api/repair-request", methods=["POST"])
+
+
+@app.route("/api/repair-request", methods=["POST"])
 def submit_repair_request():
     data = request.get_json(silent=True)
 
