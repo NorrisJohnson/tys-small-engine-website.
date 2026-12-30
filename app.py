@@ -251,6 +251,9 @@ def submit_repair_request():
 
 
 if __name__ == "__main__":
+    @app.route("/privacy")
+def privacy_policy():
+    return render_template("privacy.html")
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 10000))
