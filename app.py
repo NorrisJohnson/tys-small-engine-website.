@@ -249,7 +249,7 @@ def submit_repair_request():
         )
     }), 200
 
-  @app.route("/privacy")
+@app.route("/privacy")
 def privacy_policy():
     return render_template("privacy.html")
 if __name__ == "__main__":
