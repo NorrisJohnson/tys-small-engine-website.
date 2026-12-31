@@ -248,7 +248,167 @@ def submit_repair_request():
             "Please save this number."
         )
     }), 200
+@app.post("/api/customer-review")
+@limiter.limit("3 per hour")
+def submit_customer_review():
 
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "Invalid review submission."
+        }), 400
+
+    name = data.get("name", "")
+    rating = data.get("rating", "")
+    equipment = data.get("equipment", "")
+    review = data.get("review", "")
+    token = data.get("turnstileToken", "")
+
+    if not all(isinstance(value, str) for value in [
+        name, rating, equipment, review, token
+    ]):
+        return jsonify({
+            "success": False,
+            "message": "Invalid review information."
+        }), 400
+
+    name = name.strip()
+    rating = rating.strip()
+    equipment = equipment.strip()
+    review = review.strip()
+
+    if (
+        not name
+        or not review
+        or len(name) > 100
+        or len(equipment) > 100
+        or len(review) > 2000
+        or rating not in ("1", "2", "3", "4", "5")
+    ):
+        return jsonify({
+            "success": False,
+            "message": "Please complete the review correctly."
+        }), 400
+
+    secret = os.environ.get("TURNSTILE_SECRET_KEY")
+
+    if not secret:
+        return jsonify({
+            "success": False,
+            "message": "Security verification is unavailable."
+        }), 503
+
+    if not token or len(token) > 2048:
+        return jsonify({
+            "success": False,
+            "message": "Please complete the security verification."
+        }), 400
+
+    verification_request = Request(
+        "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        data=json.dumps({
+            "secret": secret,
+            "response": token
+        }).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "TysSmallEngineRepair/1.0"
+        },
+        method="POST"
+    )
+
+    try:
+        with urlopen(verification_request, timeout=10) as response:
+            verification = json.load(response)
+
+    except (HTTPError, URLError, TimeoutError, ValueError):
+        app.logger.exception("Review security verification failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Security verification unavailable. Please retry."
+        }), 503
+
+    if (
+        not verification.get("success")
+        or verification.get("hostname") not in (
+            "tyssmallenginerepair.com",
+            "www.tyssmallenginerepair.com"
+        )
+    ):
+        return jsonify({
+            "success": False,
+            "message": "Security verification failed."
+        }), 400
+
+    api_key = os.environ.get("RESEND_API_KEY")
+    sender = os.environ.get("RESEND_FROM_EMAIL")
+
+    if not api_key or not sender:
+        return jsonify({
+            "success": False,
+            "message": "Review notifications are not configured."
+        }), 503
+
+    review_id = uuid.uuid4().hex[:12].upper()
+
+    body = "\n".join([
+        "TY'S SMALL ENGINE REPAIR",
+        "NEW CUSTOMER REVIEW - AWAITING APPROVAL",
+        "",
+        f"Review Reference: {review_id}",
+        f"Customer: {name}",
+        f"Rating: {rating}/5",
+        f"Equipment: {equipment or 'Not specified'}",
+        "",
+        "Customer Review:",
+        review,
+        "",
+        "This review has NOT been published.",
+        "Review it before adding it to the website."
+    ])
+
+    payload = {
+        "from": sender,
+        "to": ["johnsonnorris602@gmail.com"],
+        "subject": f"Customer Review Pending Approval {review_id}",
+        "text": body
+    }
+
+    email_request = Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "TysSmallEngineRepair/1.0"
+        },
+        method="POST"
+    )
+
+    try:
+        with urlopen(email_request, timeout=15) as response:
+            if response.status not in (200, 201, 202):
+                raise RuntimeError("Review notification rejected.")
+
+    except (HTTPError, URLError, TimeoutError, RuntimeError):
+        app.logger.exception("Customer review email failed")
+
+        return jsonify({
+            "success": False,
+            "message": "Review could not be submitted. Please try again."
+        }), 502
+
+    return jsonify({
+        "success": True,
+        "review_id": review_id,
+        "message": (
+            "Thank you! Your review was received "
+            "and is awaiting approval."
+        )
+    }), 200
 @app.route("/privacy")
 def privacy_policy():
     return render_template("privacy.html")
