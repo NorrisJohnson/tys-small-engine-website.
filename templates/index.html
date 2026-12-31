@@ -467,6 +467,68 @@ section {
     text-align: center;
   }
 }
+  /* Green Customer Review Form */
+
+#customerReviewForm {
+  margin-top: 20px;
+}
+
+#customerReviewForm label {
+  display: block;
+  margin: 16px 0 6px;
+  color: #d8f5e3;
+  font-weight: 700;
+}
+
+#customerReviewForm input,
+#customerReviewForm select,
+#customerReviewForm textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 13px;
+  border: 1px solid #4caa76;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #173323;
+  font: inherit;
+}
+
+#customerReviewForm button {
+  display: block;
+  margin-top: 20px;
+  background: #198754;
+  color: white;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#customerReviewForm button:hover {
+  background: #116b42;
+}
+
+#customerReviewForm input:focus-visible,
+#customerReviewForm select:focus-visible,
+#customerReviewForm textarea:focus-visible,
+#customerReviewForm button:focus-visible {
+  outline: 3px solid #9dffbf;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  #customerReviewForm button {
+    width: 100%;
+  }
+
+  #customerReviewForm input,
+  #customerReviewForm select,
+  #customerReviewForm textarea {
+    font-size: 16px;
+  }
+}
 </style>
 </head>
 
