@@ -885,7 +885,19 @@ section {
         data-sitekey="0x4AAAAAAHFOnJkquoGxyozL"
         data-theme="dark">
       </div>
+<!-- Customer Review Spam Protection -->
+<div
+  class="cf-turnstile"
+  data-sitekey="0x4AAAAAAHFOnJkquoGxyozL"
+  data-theme="dark"
+  style="margin-top:20px;">
+</div>
 
+<p
+  id="customerReviewStatus"
+  role="status"
+  aria-live="polite">
+</p>
       <button type="submit">
         Submit Repair Request
       </button>
@@ -923,6 +935,78 @@ document.getElementById("year").textContent =
 
 <!-- Existing Repair Form JavaScript -->
 <script src="/static/repair_form.js" defer></script>
+<script>
+(() => {
+  const form = document.getElementById("customerReviewForm");
+  const status = document.getElementById("customerReviewStatus");
 
+  if (!form || !status) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = form.querySelector('button[type="submit"]');
+    const tokenInput = form.querySelector(
+      'input[name="cf-turnstile-response"]'
+    );
+
+    const token = tokenInput ? tokenInput.value : "";
+
+    if (!token) {
+      status.textContent =
+        "Please complete the security verification.";
+      return;
+    }
+
+    const formData = new FormData(form);
+
+    const payload = {
+      name: formData.get("name"),
+      rating: formData.get("rating"),
+      equipment: formData.get("equipment"),
+      review: formData.get("review"),
+      turnstileToken: token
+    };
+
+    button.disabled = true;
+    status.textContent = "Submitting your review...";
+
+    try {
+      const response = await fetch("/api/customer-review", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      status.textContent =
+        result.message || "Unable to submit your review.";
+
+      if (response.ok && result.success) {
+        form.reset();
+      }
+
+    } catch (error) {
+      status.textContent =
+        "Connection error. Please try again.";
+    } finally {
+      button.disabled = false;
+
+      const widget = form.querySelector(".cf-turnstile");
+
+      if (widget && window.turnstile) {
+        try {
+          window.turnstile.reset(widget);
+        } catch (error) {
+          // Widget can be reset by refreshing the page.
+        }
+      }
+    }
+  });
+})();
+</script>
 </body>
 </html>
