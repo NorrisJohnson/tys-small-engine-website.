@@ -1,137 +1,538 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ty's Small Engine Repair | Repair Services & Diagnosis Game</title><style>
-:root{font-family:system-ui,Arial,sans-serif;color:#eaf3ff;background:#09121e;scroll-behavior:smooth}*{box-sizing:border-box}body{margin:0}header{background:#101f31;position:sticky;top:0;z-index:2;border-bottom:1px solid #29445f}.nav{max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 20px;flex-wrap:wrap}.brand{font-weight:800;color:#fff}.nav a{color:#b9d7f4;text-decoration:none;margin-right:14px;font-size:14px}.nav a:hover{color:#fff}main{max-width:1080px;margin:auto;padding:0 20px}.hero{padding:75px 0 60px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center}.eyebrow{color:#5bb6ff;text-transform:uppercase;font-size:13px;letter-spacing:.15em;font-weight:700}h1{font-size:clamp(35px,5vw,60px);line-height:1.08;margin:12px 0}h2{font-size:30px;margin-bottom:12px}p{color:#b9cadc;line-height:1.65}.button,button{background:#1685e8;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.button.secondary{background:#203a55}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.hero-art{min-height:280px;border:1px solid #2b5278;border-radius:24px;background:radial-gradient(circle at 65% 40%,#1769aa 0,#103b63 30%,#102136 65%);display:grid;place-items:center;text-align:center;padding:25px;font-size:75px}.hero-art span{display:block;font-size:16px;font-weight:700;margin-top:10px}section{padding:36px 0 55px;border-top:1px solid #20364d}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:#12243a;border:1px solid #29435e;border-radius:16px;padding:23px}.card h3{margin-top:0}.muted{font-size:14px}.game{background:#10243b;border:1px solid #2a5279;border-radius:20px;padding:24px;max-width:780px}.choices{display:grid;gap:10px;margin-top:15px}.choices button{background:#1e3a56;text-align:left;border:1px solid #426384}.choices button:hover,.choices button:focus{background:#285d8d}.stats{display:flex;gap:20px;flex-wrap:wrap;color:#89c8ff;font-weight:700}.feedback{min-height:35px;font-weight:700}.footer{padding:30px 20px;text-align:center;color:#9fb2c7;border-top:1px solid #20364d}a{color:#6bbcff}button:focus-visible,a:focus-visible{outline:3px solid #9edbff;outline-offset:3px}@media(max-width:700px){.hero{grid-template-columns:1fr;padding-top:45px}.cards{grid-template-columns:1fr}.hero-art{min-height:180px}}
-</style></head><body><header><nav class="nav"><div class="brand">🔧 Ty's Small Engine Repair</div><div><a href="#services">Services</a><a href="#game">Play the Game</a><a href="#contact">Contact</a></div></nav></header><main><div class="hero"><div><h1>Consider keeping your equipment in running condition.</h1><p>Welcome to Ty's Small Engine Repair. Explore our equipment repair services. If in need of repairs, we got you.  Meantime, try out your knowledge as a small engine repair mechanic and put your troubleshooting skills to the test in our free diagnostic trivia.</p><div class="actions"><a class="button" href="#services">Explore Services</a><a class="button secondary" href="#game">Play the Game</a></div></div><div class="hero-art" aria-label="Repair tools illustration">⚙️<span>Repair • Diagnose • Learn</span></div></div><section id="services"><h2>Small engine repair services include:</h2><div class="cards"><div class="card"><h3>🌿 Lawn Equipment</h3><p>Mowers, string trimmers, and other yard equipment.</p></div><div class="card"><h3>🪚 Outdoor Power Tools</h3><p>Chainsaws and related small-engine equipment.</p></div><div class="card"><h3>⚡ Utility Engines</h3><p>Generators and pressure washers.</p></div></div><p class="muted">Contact us to confirm availability and request an estimate. Services listed are examples, not a guarantee of availability.</p></section><section id="game"><div class="eyebrow">Interactive Trivia: A fun learning experience!</div><h2>Small Engine Repair Challenge</h2><p> The objective is to ask customers questions in compliance with their complaints, then choose the most likely diagnosis. Earn shop cash and reputation for choosing the correct diagnosis, and jeopardize cash and reputation for choosing the wrong diagnosis. Without further ado, happy wrenching! </p><div class="game"><div class="stats"><span id="round">Case 1</span><span id="cash">Cash: $0</span><span id="rep">Reputation: 0</span></div><h3 id="equipment"></h3><p id="symptom"></p><strong>Ask the customer:</strong><div id="questions" class="choices"></div><p id="clue" aria-live="polite"></p><div id="diagnose" hidden><strong>What's your diagnosis?</strong><div id="answers" class="choices"></div></div><p id="feedback" class="feedback" aria-live="polite"></p><button id="next" type="button" hidden>Next customer →</button></div></section><section id="contact"><div class="business-contact">
-  <h3>Contact Ty's Small Engine Repair</h3>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <p>
-    📞 Phone:
-    <a href="tel:+19106609720">
-      (910) 660-9720
-    </a>
-  </p>
-
-  <p>
-    📧 Email:
-    <a href="mailto:johnsonnorris602@gmail.com">
-      johnsonnorris602@gmail.com
-    </a>
-  </p>
-
-  
-</div></h2><div class="business-hours">
-  <h3>🕒 Business Hours</h3>
-
-  <p>Monday–Friday: 8:00 AM – 5:00 PM</p>
-  <p>Saturday: 9:00 AM – 2:00 PM</p>
-  <p>Sunday: 1:00 PM – 5:00 PM <div class="repair-request" style="
-  background:#102b46;
-  color:white;
-  padding:24px;
-  margin-top:25px;
-  border:2px solid #2878c8;
-  border-radius:12px;
-">
-  <h3>🔧 Request a Repair</h3>
-  <p>Tell us about your equipment and the problem you're experiencing.</p>
-
- <form id="repairRequestForm"
-      method="post"
-      action="/api/repair-request">
-    <label for="customerName">Full Name *</label>
-    <input id="customerName" name="name" type="text"
-           required maxlength="100">
-
-    <label for="customerPhone">Phone Number *</label>
-    <input id="customerPhone" name="phone" type="tel"
-           required maxlength="30">
-
-    <label for="customerEmail">Email Address *</label>
-    <input id="customerEmail" name="email" type="email"
-           required maxlength="150">
-
-    <label for="equipmentType">Equipment Type *</label>
-    <select id="equipmentType" name="equipment" required>
-      <option value="">Select Equipment</option>
-      <option>Push Mower</option>
-      <option>Riding Mower</option>
-      <option>String Trimmer</option>
-      <option>Chainsaw</option>
-      <option>Generator</option>
-      <option>Pressure Washer</option>
-      <option>Go-Kart</option>
-      <option>Leaf Blower</option>
-      <option>Snow Blower</option>
-      <option>Garden Tiller</option>
-      <option>Other</option>
-    </select>
-
-    <label for="equipmentModel">Brand and Model</label>
-    <input id="equipmentModel" name="model" type="text"
-           maxlength="150">
-
-    <label for="problemDescription">Describe the Problem *</label>
-    <textarea id="problemDescription" name="problem"
-              rows="5" maxlength="2000" required></textarea>
-
-    <button type="submit" style="
-      background:#2878c8;
-      color:white;
-      padding:14px 24px;
-      border:none;
-      border-radius:8px;
-      cursor:pointer;
-      margin-top:15px;
-    "><!-- Cloudflare Turnstile Spam Protection -->
-<div
-  class="cf-turnstile"
-  data-sitekey="0x4AAAAAAHFOnJkquoGxyozL"
-  data-theme="dark">
-</div>
-      Submit Repair Request
-    </button>
-
-    <p id="repairFormStatus" role="status" aria-live="polite"></p>
-  </form>
-</div>
+<title>Ty's Small Engine Repair | Professional Repair Services</title>
 
 <style>
-  #repairRequestForm label {
-    display:block;
-    margin:14px 0 6px;
-    font-weight:bold;
+:root {
+  font-family: system-ui, Arial, sans-serif;
+  color: #eaf3ff;
+  background: #09121e;
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  background: #101f31;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid #29445f;
+}
+
+.nav {
+  max-width: 1080px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 20px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 800;
+  color: #fff;
+}
+
+.nav a {
+  color: #b9d7f4;
+  text-decoration: none;
+  margin-right: 14px;
+  font-size: 14px;
+}
+
+.nav a:hover {
+  color: #fff;
+}
+
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 0 20px;
+}
+
+.hero {
+  padding: 75px 0 60px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: #5bb6ff;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: .15em;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(35px, 5vw, 60px);
+  line-height: 1.08;
+  margin: 12px 0;
+}
+
+h2 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+p {
+  color: #b9cadc;
+  line-height: 1.65;
+}
+
+.button,
+button {
+  background: #1685e8;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.button.secondary {
+  background: #203a55;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.hero-art {
+  min-height: 280px;
+  border: 1px solid #2b5278;
+  border-radius: 24px;
+  background: radial-gradient(
+    circle at 65% 40%,
+    #1769aa 0,
+    #103b63 30%,
+    #102136 65%
+  );
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 25px;
+  font-size: 75px;
+}
+
+.hero-art span {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+section {
+  padding: 36px 0 55px;
+  border-top: 1px solid #20364d;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: #12243a;
+  border: 1px solid #29435e;
+  border-radius: 16px;
+  padding: 23px;
+}
+
+.card h3 {
+  margin-top: 0;
+}
+
+.muted {
+  font-size: 14px;
+}
+
+.business-contact,
+.business-hours {
+  margin-bottom: 25px;
+}
+
+.repair-request {
+  background: #102b46;
+  color: white;
+  padding: 24px;
+  margin-top: 25px;
+  border: 2px solid #2878c8;
+  border-radius: 12px;
+}
+
+#repairRequestForm label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: bold;
+}
+
+#repairRequestForm input,
+#repairRequestForm select,
+#repairRequestForm textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #73a9df;
+  border-radius: 7px;
+  background: #fff;
+  color: #172b42;
+  font: inherit;
+}
+
+#repairRequestForm button {
+  background: #2878c8;
+  color: white;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+button:focus-visible,
+a:focus-visible,
+#repairRequestForm input:focus-visible,
+#repairRequestForm select:focus-visible,
+#repairRequestForm textarea:focus-visible {
+  outline: 3px solid #9edbff;
+  outline-offset: 3px;
+}
+
+.footer {
+  padding: 30px 20px;
+  text-align: center;
+  color: #9fb2c7;
+  border-top: 1px solid #20364d;
+}
+
+a {
+  color: #6bbcff;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 45px;
   }
 
-  #repairRequestForm input,
-  #repairRequestForm select,
-  #repairRequestForm textarea {
-    display:block;
-    width:100%;
-    box-sizing:border-box;
-    padding:12px;
-    border:1px solid #73a9df;
-    border-radius:7px;
-    background:#fff;
-    color:#172b42;
-    font:inherit;
+  .cards {
+    grid-template-columns: 1fr;
   }
 
-  #repairRequestForm button:focus-visible,
-  #repairRequestForm input:focus-visible,
-  #repairRequestForm select:focus-visible,
-  #repairRequestForm textarea:focus-visible {
-    outline:3px solid #72c5ff;
-    outline-offset:2px;
+  .hero-art {
+    min-height: 180px;
   }
+}
 </style>
+</head>
 
-</p>
-</div><p>Need help with an engine? Send us a message with the equipment type, symptoms, and your preferred way to be contacted.</p><p><strong>Serving the Leland and wilmington, North Carolina area.</strong></p></section></main><footer class="footer">© <span id="year"></span> Ty's Small engine Repair • Built for the shop and the curious</footer><script>
-(()=>{const cases=[{equipment:'Push mower',symptom:'Customer: “It starts but stalls after a few seconds.”',questions:[['Does it run longer with the choke partly on?','Yes, it runs longer with the choke on.'],['Is the blade sharp?','I haven’t checked the blade.']],answers:['Restricted carburetor fuel passage','Flat tire','Broken pull cord'],correct:0,reason:'A lean-running symptom can point to a restricted fuel passage. Confirm with proper inspection.'},{equipment:'String trimmer',symptom:'Customer: “The engine cranks, but it will not start.”',questions:[['Is there fresh fuel in the tank?','No, the fuel has been sitting for a long time.'],['Is the cutting line too long?','The line looks normal.']],answers:['Worn handle grip','Stale fuel','Loose shoulder strap'],correct:1,reason:'Old fuel can contribute to starting problems. A real diagnosis still requires checking fuel and ignition.'},{equipment:'Generator',symptom:'Customer: “It ran last month but now the starter will not turn the engine.”',questions:[['Does the battery have a charge?','The battery voltage is very low.'],['Is the paint scratched?','A little, yes.']],answers:['Low starter battery charge','Dirty air filter','Damaged outlet cover'],correct:0,reason:'Low battery voltage is a likely cause of electric-start failure; check connections and battery health.'}];let idx=0,cash=0,rep=0,locked=false;const el=id=>document.getElementById(id);el('year').textContent=new Date().getFullYear();function draw(){let c=cases[idx%cases.length];locked=false;el('round').textContent='Case '+(idx+1);el('cash').textContent='Cash: $'+cash;el('rep').textContent='Reputation: '+rep;el('equipment').textContent=c.equipment;el('symptom').textContent=c.symptom;el('clue').textContent='';el('feedback').textContent='';el('diagnose').hidden=true;el('next').hidden=true;el('questions').replaceChildren();el('answers').replaceChildren();c.questions.forEach(([q,clue])=>{let b=document.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',()=>{if(locked)return;el('clue').textContent='Customer: “'+clue+'”';el('diagnose').hidden=false});el('questions').append(b)});c.answers.forEach((a,i)=>{let b=document.createElement('button');b.type='button';b.textContent=a;b.addEventListener('click',()=>{if(locked)return;locked=true;let ok=i===c.correct;if(ok){cash+=50;rep+=10}el('cash').textContent='Cash: $'+cash;el('rep').textContent='Reputation: '+rep;el('feedback').textContent=(ok?'✅ Correct! +$50, +10 reputation. ':'❌ Not quite. ')+c.reason;el('next').hidden=false});el('answers').append(b)})}el('next').addEventListener('click',()=>{idx++;draw()});draw()})();
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="brand">🔧 Ty's Small Engine Repair</div>
+
+    <div>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+      <a href="#repair-request">Request Repair</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<div class="hero">
+
+  <div>
+    <div class="eyebrow">Small Engine Repair Services</div>
+
+    <h1>Keep Your Equipment Running Strong.</h1>
+
+    <p>
+      Welcome to Ty's Small Engine Repair.
+
+      We provide small engine repair services for lawn
+      equipment, outdoor power tools, generators,
+      and other small-engine equipment.
+
+      Whether your equipment won't start, runs poorly,
+      or needs attention, contact us to discuss
+      your repair needs.
+    </p>
+
+    <div class="actions">
+      <a class="button" href="#services">
+        Explore Services
+      </a>
+
+      <a class="button secondary" href="#repair-request">
+        Request a Repair
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-art" aria-label="Repair tools illustration">
+    ⚙️
+    <span>Repair • Maintain • Restore</span>
+  </div>
+
+</div>
+
+<section id="services">
+
+  <h2>Small Engine Repair Services Include:</h2>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>🌿 Lawn Equipment</h3>
+      <p>
+        Push mowers, riding mowers, string trimmers,
+        and other yard equipment.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>🪚 Outdoor Power Tools</h3>
+      <p>
+        Chainsaws, leaf blowers,
+        and related small-engine equipment.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>⚡ Utility Engines</h3>
+      <p>
+        Generators, pressure washers,
+        and other small-engine equipment.
+      </p>
+    </div>
+
+  </div>
+
+  <p class="muted">
+    Contact us to confirm repair availability
+    and request an estimate.
+
+    Services listed are examples and do not
+    guarantee availability.
+  </p>
+
+</section>
+
+<section id="contact">
+
+  <div class="business-contact">
+
+    <h2>Contact Ty's Small Engine Repair</h2>
+
+    <p>
+      📞 Phone:
+      <a href="tel:+19106609720">
+        (910) 660-9720
+      </a>
+    </p>
+
+    <p>
+      📧 Email:
+      <a href="mailto:johnsonnorris602@gmail.com">
+        johnsonnorris602@gmail.com
+      </a>
+    </p>
+
+  </div>
+
+  <div class="business-hours">
+
+    <h3>🕒 Business Hours</h3>
+
+    <p>Monday–Friday: 8:00 AM – 5:00 PM</p>
+
+    <p>Saturday: 9:00 AM – 2:00 PM</p>
+
+    <p>Sunday: 1:00 PM – 5:00 PM</p>
+
+  </div>
+
+  <p>
+    <strong>
+      Serving the Leland and Wilmington,
+      North Carolina area.
+    </strong>
+  </p>
+
+</section>
+
+<section id="repair-request">
+
+  <div class="repair-request">
+
+    <h2>🔧 Request a Repair</h2>
+
+    <p>
+      Tell us about your equipment and
+      the problem you're experiencing.
+    </p>
+
+    <form
+      id="repairRequestForm"
+      method="post"
+      action="/api/repair-request"
+    >
+
+      <label for="customerName">
+        Full Name *
+      </label>
+
+      <input
+        id="customerName"
+        name="name"
+        type="text"
+        required
+        maxlength="100"
+      >
+
+      <label for="customerPhone">
+        Phone Number *
+      </label>
+
+      <input
+        id="customerPhone"
+        name="phone"
+        type="tel"
+        required
+        maxlength="30"
+      >
+
+      <label for="customerEmail">
+        Email Address *
+      </label>
+
+      <input
+        id="customerEmail"
+        name="email"
+        type="email"
+        required
+        maxlength="150"
+      >
+
+      <label for="equipmentType">
+        Equipment Type *
+      </label>
+
+      <select
+        id="equipmentType"
+        name="equipment"
+        required
+      >
+
+        <option value="">Select Equipment</option>
+        <option>Push Mower</option>
+        <option>Riding Mower</option>
+        <option>String Trimmer</option>
+        <option>Chainsaw</option>
+        <option>Generator</option>
+        <option>Pressure Washer</option>
+        <option>Go-Kart</option>
+        <option>Leaf Blower</option>
+        <option>Snow Blower</option>
+        <option>Garden Tiller</option>
+        <option>Other</option>
+
+      </select>
+
+      <label for="equipmentModel">
+        Brand and Model
+      </label>
+
+      <input
+        id="equipmentModel"
+        name="model"
+        type="text"
+        maxlength="150"
+      >
+
+      <label for="problemDescription">
+        Describe the Problem *
+      </label>
+
+      <textarea
+        id="problemDescription"
+        name="problem"
+        rows="5"
+        maxlength="2000"
+        required
+      ></textarea>
+
+      <!-- Cloudflare Turnstile Spam Protection -->
+
+      <div
+        class="cf-turnstile"
+        data-sitekey="0x4AAAAAAHFOnJkquoGxyozL"
+        data-theme="dark">
+      </div>
+
+      <button type="submit">
+        Submit Repair Request
+      </button>
+
+      <p
+        id="repairFormStatus"
+        role="status"
+        aria-live="polite">
+      </p>
+
+    </form>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  © <span id="year"></span>
+  Ty's Small Engine Repair
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 </script>
-<script src="/static/unified_140_game.js" defer></script><script
+
+<!-- Cloudflare Turnstile -->
+<script
   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
   async
   defer>
-</script><script src="/static/repair_form.js" defer></script>
+</script>
+
+<!-- Existing Repair Form JavaScript -->
+<script src="/static/repair_form.js" defer></script>
+
 </body>
 </html>
