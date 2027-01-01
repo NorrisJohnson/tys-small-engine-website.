@@ -3,6 +3,7 @@ import re
 import json
 import uuid
 import logging
+import psycopg
 
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
@@ -459,66 +460,135 @@ def submit_customer_review():
 
     review_id = uuid.uuid4().hex[:12].upper()
 
-    body = "\n".join([
-        "TY'S SMALL ENGINE REPAIR",
-        "NEW CUSTOMER REVIEW",
-        "AWAITING MANUAL APPROVAL",
-        "",
-        f"Review Reference: {review_id}",
-        "",
-        f"Customer: {name}",
-        f"Rating: {rating}/5",
-        f"Equipment: {equipment or 'Not specified'}",
-        "",
-        "Customer Review:",
-        review,
-        "",
-        "IMPORTANT:",
-        "This review has NOT been published.",
-        "Verify and approve before posting."
-    ])
+      # Save verified customer review to PostgreSQL
+    try:
+        initialize_reviews_database()
 
-    email_id = send_email(
-        subject=(
-            f"Customer Review Pending Approval {review_id}"
-        ),
-        body=body
-    )
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO customer_reviews
+                    (review_id, name, rating, equipment, review)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (
+                        review_id,
+                        name,
+                        int(rating),
+                        equipment,
+                        review
+                    )
+                )
 
-    if not email_id:
-
-        app.logger.error(
-            "Customer review notification failed: "
-            "review_id=%s",
+        app.logger.info(
+            "Customer review saved: %s",
             review_id
+        )
+
+    except Exception:
+        app.logger.exception(
+            "Failed to save customer review"
         )
 
         return jsonify({
             "success": False,
             "message": (
-                "Your review could not be submitted. "
+                "Unable to save your review. "
                 "Please try again later."
             )
-        }), 502
-
-    app.logger.info(
-        "Customer review notification accepted: "
-        "review_id=%s resend_email_id=%s",
-        review_id,
-        email_id
-    )
+        }), 500
 
     return jsonify({
         "success": True,
         "review_id": review_id,
         "message": (
-            "Thank you! Your review was received "
-            "and is awaiting approval."
+            "Thank you! Your review "
+            "was submitted successfully."
         )
     }), 200
+    # ==========================================
+# CUSTOMER REVIEWS DATABASE
+# ==========================================
 
+def get_db_connection():
+    database_url = os.environ.get("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured")
+
+    return psycopg.connect(database_url)
+
+
+def initialize_reviews_database():
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS customer_reviews (
+                    id SERIAL PRIMARY KEY,
+                    review_id VARCHAR(20) UNIQUE NOT NULL,
+                    name VARCHAR(100) NOT NULL,
+                    rating INTEGER NOT NULL
+                        CHECK (rating BETWEEN 1 AND 5),
+                    equipment VARCHAR(100),
+                    review TEXT NOT NULL,
+                    created_at TIMESTAMPTZ
+                        DEFAULT CURRENT_TIMESTAMP
+                )
+            """) 
 
 # ==================================================
+# ==========================================
+# PUBLIC CUSTOMER REVIEWS
+# ==========================================
+
+@app.get("/api/customer-reviews")
+@limiter.limit("30 per minute")
+def get_customer_reviews():
+    try:
+        initialize_reviews_database()
+
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("""
+                    SELECT
+                        name,
+                        rating,
+                        equipment,
+                        review,
+                        created_at
+                    FROM customer_reviews
+                    ORDER BY created_at DESC, id DESC
+                    LIMIT 50
+                """)
+
+                rows = cursor.fetchall()
+
+        reviews = []
+
+        for row in rows:
+            reviews.append({
+                "name": row[0],
+                "rating": row[1],
+                "equipment": row[2],
+                "review": row[3],
+                "date": row[4].date().isoformat()
+            })
+
+        return jsonify({
+            "success": True,
+            "reviews": reviews
+        }), 200
+
+    except Exception:
+        app.logger.exception(
+            "Unable to load customer reviews"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to load reviews."
+        }), 500
 # START WEBSITE
 # ==================================================
 
@@ -528,3 +598,4 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 10000))
     )
+
