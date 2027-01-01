@@ -726,10 +726,12 @@ section {
 
     <h3>Customer Testimonials</h3>
 
-    <p>
-      Genuine customer reviews will appear here
-      once submitted and approved.
-    </p>
+  <div
+  id="customerReviewsList"
+  aria-live="polite"
+>
+  <p>Loading customer reviews...</p>
+</div>
 
   </div>
     <div class="card" style="margin-top:20px;">
@@ -1091,5 +1093,11 @@ document.getElementById("year").textContent =
   });
 })();
 </script>
+  <div
+  id="customerReviewsList"
+  aria-live="polite"
+>
+  <p>Loading customer reviews...</p>
+</div>
 </body>
 </html>
