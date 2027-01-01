@@ -732,6 +732,100 @@ section {
     </p>
 
   </div>
+    <div class="card" style="margin-top:20px;">
+
+  <h3>⭐ Leave a Customer Review</h3>
+
+  <p>
+    Tell us about your experience with
+    Ty's Small Engine Repair.
+  </p>
+
+  <form id="customerReviewForm">
+
+    <label for="reviewName">
+      Your Name *
+    </label>
+
+    <input
+      id="reviewName"
+      name="name"
+      type="text"
+      maxlength="100"
+      required
+    >
+
+    <label for="reviewRating">
+      Your Rating *
+    </label>
+
+    <select
+      id="reviewRating"
+      name="rating"
+      required
+    >
+      <option value="">Select Rating</option>
+      <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+      <option value="4">⭐⭐⭐⭐ Very Good</option>
+      <option value="3">⭐⭐⭐ Good</option>
+      <option value="2">⭐⭐ Fair</option>
+      <option value="1">⭐ Poor</option>
+    </select>
+
+    <label for="reviewEquipment">
+      Equipment Repaired
+    </label>
+
+    <select
+      id="reviewEquipment"
+      name="equipment"
+    >
+      <option value="">Select Equipment</option>
+      <option>Push Mower</option>
+      <option>Riding Mower</option>
+      <option>String Trimmer</option>
+      <option>Chainsaw</option>
+      <option>Generator</option>
+      <option>Pressure Washer</option>
+      <option>Leaf Blower</option>
+      <option>Other</option>
+    </select>
+
+    <label for="reviewMessage">
+      Your Review *
+    </label>
+
+    <textarea
+      id="reviewMessage"
+      name="review"
+      rows="5"
+      maxlength="2000"
+      required
+      placeholder="Tell us about your experience..."
+    ></textarea>
+
+    <!-- Customer Review Cloudflare Verification -->
+
+    <div
+      class="cf-turnstile"
+      data-sitekey="0x4AAAAAAHFOnJkquoGxyozL"
+      data-theme="dark"
+      style="margin-top:20px;">
+    </div>
+
+    <button type="submit">
+      ⭐ Submit Customer Review
+    </button>
+
+    <p
+      id="customerReviewStatus"
+      role="status"
+      aria-live="polite">
+    </p>
+
+  </form>
+
+</div>
 
 </section>
 <section id="contact">
